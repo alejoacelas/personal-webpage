@@ -22,9 +22,19 @@
   };
   const anon = (who, size = '') => `<span class="av anon ${size}" style="background:${COLORS[(who - 1) % COLORS.length]}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2" fill="#fff" opacity=".92"/><path d="M4 21c.8-4.4 4-6.6 8-6.6s7.2 2.2 8 6.6z" fill="#fff" opacity=".92"/></svg></span>`;
   const mine = `<img class="av" src="${ME.img}" alt="">`;
-  const fileName = t => ({ png: 'Image', jpg: 'Image', jpeg: 'Image', gif: 'Image', heic: 'Image', mp4: 'Video', mov: 'Video', pdf: 'PDF', md: 'Markdown file', html: 'Web page' })[t] || 'File';
-  const extras = m => (m.files?.length ? `<div class="files">${m.files.map(f => `<span class="file">📎 ${fileName(f)}</span>`).join('')}</div>` : '') +
-    (m.reactions?.length ? `<div class="reacts">${m.reactions.map(([e, n]) => `<span class="react">${e}<small>${n}</small></span>`).join('')}</div>` : '');
+  // Attachments: Alejo's images that passed the check, otherwise a blurred tile with no real pixels or names in it.
+  const file = f => f.img
+    ? `<button class="att" data-full="${esc(f.img)}" aria-label="View image larger"><img src="${esc(f.img)}" width="${f.w}" height="${f.h}" loading="lazy" alt="Image attached by Alejo"></button>`
+    : f.tile === 'image' ? `<span class="att tile" style="aspect-ratio:${(1 / f.aspect).toFixed(3)}" title="Not shown outside the workspace" aria-label="Image not shown"></span>`
+    : `<span class="filecard" title="Not shown outside the workspace" aria-label="Attachment not shown"><span class="ficon"></span><span class="blur">xxxxxxx xxxx<br>xxxxx</span></span>`;
+  // Reactions: emoji and count on what is shown; only the count on what is blurred.
+  const react = r => Array.isArray(r) ? `<span class="react">${r[0]}<small>${r[1]}</small></span>` : `<span class="react"><span class="blur dot">●</span><small>${r}</small></span>`;
+  const extras = m => (m.files?.length ? `<div class="files">${m.files.map(file).join('')}</div>` : '') +
+    (m.reactions?.length ? `<div class="reacts">${m.reactions.map(react).join('')}</div>` : '');
+  const blurName = who => `<span class="blur">${'x'.repeat(5 + (who * 3) % 5)} ${'x'.repeat(4 + (who * 5) % 6)}</span>`;
+  const face = m => m.me ? mine : anon(m.who);
+  const nameOf = m => m.me ? ME.name : blurName(m.who);
+  const textOf = m => m.hidden ? `<div class="text blur" aria-hidden="true">${esc(m.text)}</div>` : `<div class="text">${m.html}</div>`;
   const head = (name, ts) => `<div class="who"><b>${name}</b><time title="${esc(full(date(ts)))}">${clock(date(ts))}</time></div>`;
 
   // ---- The channel.
@@ -32,7 +42,7 @@
   $('intro').innerHTML = `<h2># too-much-ai</h2>
     <p><b>Alejandro Acelas</b> created this channel on June 7th, 2026. This is the very beginning of the <b>#too-much-ai</b> channel.</p>
     ${F.channel.purpose ? `<p>${esc(F.channel.purpose)}</p>` : ''}
-    <p class="small">This copy shows Alejo's own posts and replies, refreshed daily. Replies from other members stay inside the workspace, so they're blurred here.</p>`;
+    <p class="small">This copy shows Alejo's own posts and replies, refreshed daily. Everything else stays inside the workspace, so it's blurred here.</p>`;
 
   const byId = new Map(F.posts.map(p => [p.id, p]));
   function facesOf(p) {
@@ -40,15 +50,16 @@
     for (const r of p.replies) { const k = r.me ? 'me' : r.who; if (!seen.includes(k)) { seen.push(k); out.push(r.me ? mine : anon(r.who)); } if (out.length === 4) break; }
     return out.join('');
   }
+  // Each day is its own section, so its date pill sticks only while that day is on screen and the next one pushes it away.
   let html = '', lastDay = '';
   for (const p of F.posts) {
     const d = date(p.ts);
-    if (dayKey(d) !== lastDay) { lastDay = dayKey(d); html += `<div class="day" data-day="${esc(lastDay)}"><span>${dayLabel(d)}</span></div>`; }
+    if (dayKey(d) !== lastDay) { html += (lastDay ? '</section>' : '') + `<section class="dayblock" data-day="${esc(dayKey(d))}"><div class="day"><span>${dayLabel(d)}</span></div>`; lastDay = dayKey(d); }
     const n = p.replies.length, last = n ? date(p.replies[n - 1].ts) : null;
-    html += `<div class="msg post" id="${p.id}" data-day="${esc(lastDay)}">${mine}<div class="body">${head(ME.name, p.ts)}<div class="text">${p.html}</div>${extras(p)}
+    html += `<div class="msg post${p.hidden ? ' hiddenpost' : ''}" id="${p.id}"${p.hidden ? ` title="${p.me ? 'Not on the site' : 'Only readable inside the workspace'}"` : ''}>${face(p)}<div class="body">${head(nameOf(p), p.ts)}${textOf(p)}${extras(p)}
       ${n ? `<button class="replies" data-thread="${p.id}"><span class="faces">${facesOf(p)}</span><b>${n} ${n === 1 ? 'reply' : 'replies'}</b><span class="last">Last reply ${ago(last)}</span><span class="view">View thread</span></button>` : ''}</div></div>`;
   }
-  $('feed').innerHTML = html;
+  $('feed').innerHTML = html + (lastDay ? '</section>' : '');
   const scroller = $('scroller');
   scroller.scrollTop = scroller.scrollHeight;
   // ---- Joining: every join link opens a dialog in the middle of the screen with Alejo's address and a copy button.
@@ -69,19 +80,17 @@
   function reply(r, i, all) {
     const prev = all[i - 1], same = prev && prev.me === r.me && prev.who === r.who && r.ts - prev.ts < 300;
     const gutter = same ? `<time class="gutter" title="${esc(full(date(r.ts)))}">${clock(date(r.ts)).replace(/ [AP]M$/, '')}</time>` : '';
-    const text = r.hidden ? `<div class="text blur" aria-hidden="true">${esc(r.text)}</div>` : `<div class="text">${r.html}</div>${extras(r)}`;
-    const name = r.me ? ME.name : `<span class="blur">${'x'.repeat(5 + (r.who * 3) % 5)} ${'x'.repeat(4 + (r.who * 5) % 6)}</span>`;
-    const tip = r.hidden ? ` title="${r.me ? 'Not on the site yet' : 'Only readable inside the workspace'}"` : '';
-    return `<div class="msg${same ? ' cont' : ''}"${tip}>${same ? gutter : r.me ? mine : anon(r.who)}<div class="body">${same ? '' : head(name, r.ts)}${text}</div></div>`;
+    const tip = r.hidden ? ` title="${r.me ? 'Not on the site' : 'Only readable inside the workspace'}"` : '';
+    return `<div class="msg${same ? ' cont' : ''}"${tip}>${same ? gutter : face(r)}<div class="body">${same ? '' : head(nameOf(r), r.ts)}${textOf(r)}${extras(r)}</div></div>`;
   }
   function openThread(id) {
     const p = byId.get(id), pane = $('thread');
     if (!p) return closeThread();
-    const others = p.replies.some(r => r.hidden && !r.me);
+    const others = p.hidden || p.replies.some(r => r.hidden && !r.me);
     pane.innerHTML = `<div class="thead"><div><b>Thread</b><small># too-much-ai</small></div><button id="closeThread" aria-label="Close thread">&times;</button></div>
-      <div class="tscroll"><div class="msg">${mine}<div class="body">${head(ME.name, p.ts)}<div class="text">${p.html}</div>${extras(p)}</div></div>
+      <div class="tscroll"><div class="msg">${face(p)}<div class="body">${head(nameOf(p), p.ts)}${textOf(p)}${extras(p)}</div></div>
       <div class="tcount">${p.replies.length} ${p.replies.length === 1 ? 'reply' : 'replies'}</div>${p.replies.map(reply).join('')}
-      ${others ? `<div class="tjoin">Replies from other members are only readable inside the workspace.</div>` : ''}</div>`;
+      ${others ? `<div class="tjoin">${p.hidden && !p.me ? 'Posts and replies' : 'Replies'} from other members are only readable inside the workspace.</div>` : ''}</div>`;
     pane.hidden = false;
     document.querySelector('.app').classList.add('with-thread');
     $('closeThread').onclick = () => { history.replaceState(null, '', location.pathname); closeThread(); };
@@ -92,20 +101,30 @@
   if (byId.has(location.hash.slice(1))) { openThread(location.hash.slice(1)); document.getElementById(location.hash.slice(1)).scrollIntoView({ block: 'center' }); }
 
   // ---- Search within Alejo's posts.
-  const texts = new Map(F.posts.map(p => [p.id, (p.html + ' ' + p.replies.filter(r => !r.hidden).map(r => r.html).join(' ')).replace(/<[^>]+>/g, ' ').toLowerCase()]));
+  const texts = new Map(F.posts.map(p => [p.id, ((p.hidden ? '' : p.html) + ' ' + p.replies.filter(r => !r.hidden).map(r => r.html).join(' ')).replace(/<[^>]+>/g, ' ').toLowerCase()]));
   $('q').addEventListener('input', e => {
     const q = e.target.value.trim().toLowerCase();
     const shown = new Set();
-    for (const el of document.querySelectorAll('.post')) { const ok = !q || q.split(/\s+/).every(w => texts.get(el.id).includes(w)); el.hidden = !ok; el.classList.toggle('hit', !!q && ok); if (ok) shown.add(el.dataset.day); }
-    for (const el of document.querySelectorAll('.day')) el.hidden = !shown.has(el.dataset.day);
+    for (const el of document.querySelectorAll('.post')) { const ok = !q || q.split(/\s+/).every(w => texts.get(el.id).includes(w)); el.hidden = !ok; el.classList.toggle('hit', !!q && ok); if (ok) shown.add(el.closest('.dayblock').dataset.day); }
+    for (const el of document.querySelectorAll('.dayblock')) el.hidden = !shown.has(el.dataset.day);
     $('nomatch').hidden = shown.size > 0;
     $('intro').hidden = !!q;
     if (!q) scroller.scrollTop = scroller.scrollHeight;
   });
 
+  // ---- An image opens larger over the page, as in Slack.
+  const lb = $('lightbox');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.att[data-full]');
+    if (a) { $('lightboxImg').src = a.dataset.full; lb.hidden = false; $('lightboxClose').focus(); }
+  });
+  const closeLightbox = () => { lb.hidden = true; $('lightboxImg').removeAttribute('src'); };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lightboxClose')) closeLightbox(); });
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!dlg.hidden) closeJoin();
+    if (!lb.hidden) closeLightbox();
+    else if (!dlg.hidden) closeJoin();
     else if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
   });
 })();

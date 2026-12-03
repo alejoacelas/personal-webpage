@@ -13,7 +13,7 @@
 //   node slack/build.mjs --show <id> [...]  what a visitor sees for these posts, as plain text
 //   node slack/build.mjs --record <file>    write which posts went out, are held and are left out
 // Nothing is written if a check finds another person's name, words, email address or a private link.
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -105,20 +105,57 @@ const isTheirs = q => { const w = words(q), g = [...grams(q, 4)]; return w.lengt
 const people = [...new Set([...(await privatePeople(src)), ...Object.entries(users).filter(([u]) => u !== ME).map(([, v]) => v.name).filter(n => /\s/.test(n))])];
 const shortNames = [...new Set(Object.entries(users).filter(([u]) => u !== ME).flatMap(([, v]) => [v.name, v.display]).filter(n => n && n !== 'someone' && !/^Alej/.test(n)))];
 const todo = [], out = [], status = [], problemsFound = [];
+const shownById = new Map();
+const hashOf = (x, n = 10) => createHash('sha256').update(x).digest('hex').slice(0, n);
+
+// ---- Attachments. An image on a message of Alejo's that is shown goes out as a cleaned copy (slack-page/images.py) once an image
+// mark (slack-page/image-marks/*.json) says "show". Everything else is a blurred tile of its rough shape: no real pixels.
+const rawByTs = new Map(all.map(m => [m.ts, m]));
+const fileIndex = existsSync(path.join(page, 'files/index.json')) ? await json(path.join(page, 'files/index.json')) : {};
+const imageMarks = new Map();
+if (existsSync(path.join(page, 'image-marks'))) for (const f of (await readdir(path.join(page, 'image-marks'))).filter(f => f.endsWith('.json')).sort()) for (const r of await json(path.join(page, 'image-marks', f))) imageMarks.set(r.file, { ...r, from: f });
+const imgTodo = [], imgStatus = [], publishFiles = new Map();
+const isImage = f => (f.mimetype || '').startsWith('image/');
+const tile = (f, ix) => isImage(f) ? { tile: 'image', aspect: Math.min(1.25, Math.max(0.3, +((ix?.h || f.original_h || 2) / (ix?.w || f.original_w || 3)).toFixed(2))) } : { tile: 'file' };
+function filesOf(ts, shown, post) {
+  return (rawByTs.get(ts)?.files || []).filter(f => f.mode !== 'tombstone').map(f => {
+    if (!shown || !isImage(f) || f.mode !== 'hosted') return tile(f);
+    const ix = fileIndex[f.id], mk = imageMarks.get(f.id);
+    if (!ix) { imgStatus.push({ file: f.id, post, state: 'not downloaded' }); return tile(f); }
+    if (!mk) { imgTodo.push({ file: f.id, post, ts, image: path.join(page, ix.clean) }); imgStatus.push({ file: f.id, post, state: 'unmarked' }); return tile(f, ix); }
+    if (mk.share !== 'show') { imgStatus.push({ file: f.id, post, state: 'held', why: mk.reason || '' }); return tile(f, ix); }
+    const name = 'i' + hashOf(f.id, 12) + '.webp';
+    publishFiles.set(name, path.join(page, ix.clean));
+    imgStatus.push({ file: f.id, post, state: 'shown' });
+    return { img: `/slack/files/${name}`, w: ix.w, h: ix.h };
+  });
+}
+// A message that isn't shown: placeholder letters of about its length, its reaction counts and blurred attachments.
+const hiddenMsg = (m, who) => ({ hidden: true, me: m.user === ME, who: m.user === ME ? 0 : who, ts: m.ts, text: placeholder(m.ts, (m.text || '').length), reactions: (m.reactions || []).map(r => r.count), files: filesOf(m.ts, false) });
+function threadOf(replies, shownTs, msg) {
+  const others = new Map();
+  return replies.map(r => {
+    if (r.user === ME && shownTs.has(r.ts)) return { me: true, ...msg(shownTs.get(r.ts)) };
+    if (r.user !== ME && !others.has(r.user)) others.set(r.user, others.size + 1);
+    return hiddenMsg(r, others.get(r.user));
+  });
+}
+const hiddenPost = (m, who) => ({ id: 'p' + hashOf(idOf(m.ts)), ...hiddenMsg(m, who), replies: threadOf((m.replies || []).filter(r => r.ts !== m.ts).sort((a, b) => a.ts - b.ts), new Map()) });
+
 for (const p of posts) {
   const d = decide(p);
   const title = (p.top.text || '').replace(/\s+/g, ' ').slice(0, 90);
   const needsMark = d.mark === 'none' || ((d.mark === 'ok' || d.mark === 'edit') && d.uncovered.length > 0);
   if (needsMark) todo.push({ p, d });
-  if (d.mark !== 'ok' && d.mark !== 'edit') { status.push({ id: p.id, title, state: d.mark === 'none' ? 'unmarked' : d.mark === 'ask' ? 'held' : 'left out', why: d.rec ? `${d.rec.rule || ''}: ${d.rec.reason || d.rec.ask?.question || ''}`.trim() : 'not marked yet', from: d.from || '' }); continue; }
+  if (d.mark !== 'ok' && d.mark !== 'edit') { out.push(hiddenPost(p.top)); status.push({ id: p.id, title, state: d.mark === 'none' ? 'unmarked' : d.mark === 'ask' ? 'held' : 'left out', why: d.rec ? `${d.rec.rule || ''}: ${d.rec.reason || d.rec.ask?.question || ''}`.trim() : 'not marked yet', from: d.from || '' }); continue; }
   let work;
   try {
     d.item.messages.forEach((m, i) => { m.n = i; });
     work = applyEdits({ item: d.item, ann: d.ann, repo: null, excerpt: null }, d.rec);
-  } catch (err) { todo.push({ p, d, error: err.message }); status.push({ id: p.id, title, state: 'unmarked', why: `its mark no longer fits the text: ${err.message}`, from: d.from }); continue; }
+  } catch (err) { todo.push({ p, d, error: err.message }); out.push(hiddenPost(p.top)); status.push({ id: p.id, title, state: 'unmarked', why: `its mark no longer fits the text: ${err.message}`, from: d.from }); continue; }
   const shownByTs = new Map(work.item.messages.map(m => [m.ts, m]));
   const top = shownByTs.get(p.ts);
-  if (!top) { status.push({ id: p.id, title, state: 'left out', why: 'its mark drops the post itself', from: d.from }); continue; }
+  if (!top) { out.push(hiddenPost(p.top)); status.push({ id: p.id, title, state: 'left out', why: 'its mark drops the post itself', from: d.from }); continue; }
   const msg = m => {
     const lines = m.text.split('\n'), keep = [];
     for (let i = 0; i < lines.length;) {
@@ -131,20 +168,19 @@ for (const p of posts) {
     // A channel link without its name: this channel by name, any other as a generic one (channel names can name clients).
     const text = keep.join('\n').replace(/<#C0B9PH0TA7J>/g, '#too-much-ai').replace(/<#[A-Z0-9]+>/g, '#a-channel');
     const html = slackHtml(text).replace(/<p>\u0001<\/p>/g, '\u0001').replace(/\u0001+/g, () => `<blockquote class="redacted"><span class="blur">${placeholder(m.ts + 'q', 60)}</span></blockquote>`);
-    return { ts: m.ts, html, reactions: (m.reactions || []).map(r => [emoji(r.name), r.count]).filter(r => r[0]), files: (m.files || []).map(f => f.type || 'file') };
+    return { ts: m.ts, html, reactions: (m.reactions || []).map(r => [emoji(r.name), r.count]).filter(r => r[0]), files: filesOf(m.ts, true, p.id) };
   };
-  const others = new Map();
-  const replies = p.replies.map(r => {
-    if (r.user === ME && shownByTs.has(r.ts)) return { me: true, ...msg(shownByTs.get(r.ts)) };
-    if (!others.has(r.user) && r.user !== ME) others.set(r.user, others.size + 1);
-    return { me: r.user === ME, hidden: true, who: r.user === ME ? 0 : others.get(r.user), ts: r.ts, text: placeholder(r.ts, (r.text || '').length) };
-  });
-  const post = { id: 'p' + createHash('sha256').update(p.id).digest('hex').slice(0, 10), ...msg(top), edited: d.mark === 'edit', replies };
-  out.push(post);
+  const post = { id: 'p' + hashOf(p.id), me: true, ...msg(top), edited: d.mark === 'edit', replies: threadOf(p.replies, shownByTs, msg) };
+  out.push(post); shownById.set(p.id, post);
   status.push({ id: p.id, title, state: 'out', rec: d.rec, why: d.mark === 'edit' ? `edited: ${d.rec.reason || ''}` : '', from: d.from, hidden_replies_of_his: d.uncovered.length });
   // Each post is checked with its own record's names.
   for (const pr of problems(post, d.rec, people)) problemsFound.push(`${p.id}: ${pr}`);
 }
+// Everyone else's top-level posts, as blurred placeholders among his, so the page shows how busy the channel is.
+const posters = new Map();
+const theirPosts = raw.filter(m => m.user && m.user !== ME && !m.subtype && !m.bot_id && !m.parent_user_id);
+for (const m of theirPosts) { if (!posters.has(m.user)) posters.set(m.user, posters.size + 1); out.push(hiddenPost(m, posters.get(m.user))); }
+out.sort((a, b) => a.ts - b.ts);
 
 // ---- Checks on everything a visitor can load. The page and its data must not carry anyone else's words or names.
 // Alejo's own words, as typed and as the page renders them (list markers dropped), are his whoever quotes them.
@@ -162,7 +198,7 @@ for (const pr of problems(out, { keep_names: [...kept] }, people)) problemsFound
 // ---- Outputs.
 const plain = h => String(h || '').replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g, '$2 ($1)').replace(/<blockquote class="redacted">.*?<\/blockquote>/g, '[quoted text hidden]\n').replace(/<\/(p|li|blockquote|pre)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
 const show = id => {
-  const post = out[status.filter(s => s.state === 'out').findIndex(s => s.id === id)];
+  const post = shownById.get(id);
   if (!post) return `${'='.repeat(80)}\nPOST ${id}\nnot on the page (${status.find(s => s.id === id)?.state || 'not found'})`;
   return [`${'='.repeat(80)}\nPOST ${id} · ${utc(post.ts)}${post.edited ? ' · edited' : ''}`, plain(post.html),
     ...post.replies.map(r => r.hidden ? `  [reply ${r.me ? 'by Alejo, hidden until marked' : 'by someone else'}: blurred placeholder]` : `  [Alejo's reply, ${utc(r.ts)}]\n  ${plain(r.html).replace(/\n/g, '\n  ')}`)].join('\n');
@@ -187,20 +223,35 @@ if (arg('--todo')) {
   await writeFile(path.join(dir, 'todo.json'), JSON.stringify(covers, null, 1));
   console.log(`${todo.length} posts to mark`);
 }
+if (arg('--todo-images')) {
+  const dir = arg('--todo-images');
+  const rows = imgTodo.map(t => ({ ...t, message: mrkdwn(rawByTs.get(t.ts)?.text || ''), post_text: mrkdwn(rawByTs.get(t.post.slice(2).replace('-', '.'))?.text || '') }));
+  await writeFile(path.join(dir, 'images-todo.json'), JSON.stringify(rows, null, 1));
+  console.log(`${rows.length} images to mark`);
+}
 if (process.argv.includes('--show')) {
   const ids = process.argv.slice(process.argv.indexOf('--show') + 1).filter(a => !a.startsWith('--'));
   console.log(ids.map(show).join('\n'));
 }
 
 const tally = status.reduce((t, s) => (t[s.state] = (t[s.state] || 0) + 1, t), {});
-console.log(`${posts.length} posts by Alejo in #too-much-ai: ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')}`);
+console.log(`${posts.length} posts by Alejo in #too-much-ai: ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')} · ${theirPosts.length} posts by others, blurred`);
+const imgTally = imgStatus.reduce((t, s) => (t[s.state] = (t[s.state] || 0) + 1, t), {});
+console.log(`images on his shown messages: ${Object.entries(imgTally).map(([k, v]) => `${v} ${k}`).join(', ') || 'none'}`);
 if (problemsFound.length) { console.error(problemsFound.join('\n') + `\n${problemsFound.length} problems. Nothing written.`); process.exit(1); }
 
 const channel = existsSync(path.join(page, 'channel.json')) ? await json(path.join(page, 'channel.json')) : {};
 const feed = { built: new Date().toISOString(), channel: { name: 'too-much-ai', members: channel.members || 0, purpose: channel.purpose || '' }, posts: out };
 const body = 'window.FEED = ' + JSON.stringify(feed) + ';\n';
 await writeFile(path.join(here, 'feed.js'), body);
-if (process.argv.includes('--release')) await writeFile(path.join(here, 'feed.publish.js'), body);
+if (process.argv.includes('--release')) {
+  // The published images: exactly the ones the feed links, nothing left over from earlier runs.
+  const dir = path.join(here, 'files');
+  await mkdir(dir, { recursive: true });
+  for (const f of await readdir(dir)) if (!publishFiles.has(f)) await rm(path.join(dir, f));
+  for (const [name, from] of publishFiles) await copyFile(from, path.join(dir, name));
+  await writeFile(path.join(here, 'feed.publish.js'), body);
+}
 if (arg('--record')) {
   const statePath = path.join(page, 'state.json');
   const before = existsSync(statePath) ? await json(statePath) : null;
@@ -210,6 +261,8 @@ if (arg('--record')) {
     went_out: before ? status.filter(s => s.state === 'out' && before[s.id] !== 'out').map(s => ({ id: s.id, title: s.title })) : [],
     taken_down: before ? status.filter(s => s.state !== 'out' && before[s.id] === 'out').map(s => ({ id: s.id, title: s.title, why: s.why })) : [],
     held: pick('held'), unmarked: pick('unmarked'), left_out: pick('left out'),
+    posts_by_others_shown_blurred: theirPosts.length,
+    images: { shown: imgStatus.filter(i => i.state === 'shown').length, held: imgStatus.filter(i => i.state === 'held'), unmarked: imgStatus.filter(i => i.state !== 'shown' && i.state !== 'held') },
     his_replies_hidden_until_marked: status.filter(s => s.hidden_replies_of_his).map(s => ({ id: s.id, count: s.hidden_replies_of_his })),
   };
   await writeFile(arg('--record'), JSON.stringify(record, null, 1) + '\n');

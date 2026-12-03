@@ -31,4 +31,5 @@ if (!(await readFile(feed, 'utf8')).startsWith('window.FEED = ')) throw new Erro
 await mkdir('dist/slack', { recursive: true });
 for (const f of ['index.html', 'slack.css', 'slack.js', 'team.png', 'alejo.jpg']) await cp(`slack/${f}`, `dist/slack/${f}`);
 await cp(feed, 'dist/slack/feed.js');
+await cp('slack/files', 'dist/slack/files', { recursive: true }).catch(e => { if (e.code !== 'ENOENT') throw e; });   // the images the feed shows
 console.log(`dist/: index.html, ${local.join(', ')}, public/, slack/ and ${text.files.size} text files`);
