@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#too-much-ai · Alejo Acelas</title>
+<meta name="description" content="Alejo Acelas's posts in #too-much-ai, a Slack channel where a group of people swap AI tips, questions and hopes. Updated daily.">
+<meta property="og:title" content="#too-much-ai · Alejo Acelas">
+<meta property="og:description" content="AI tips, questions and hopes from a Slack channel, updated daily. Want to join? Email Alejo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alejoacelas.com/slack">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+<link rel="stylesheet" href="/slack/slack.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back" href="/" title="Back to alejoacelas.com">&larr; alejoacelas.com</a>
+    <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search #too-much-ai" autocomplete="off" aria-label="Search the posts"></label>
+    <a class="me" href="/" title="Alejo Acelas"><img src="/slack/alejo.jpg" alt=""></a>
+  </header>
+  <nav class="rail" aria-label="Workspace">
+    <img class="team" src="/slack/team.png" alt="AI Uplift for EA">
+    <span class="railitem on"><svg viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z" fill="currentColor"/></svg>Home</span>
+  </nav>
+  <aside class="sidebar" aria-label="Channels">
+    <div class="ws">AI Uplift for EA <span class="caret">&#x2304;</span></div>
+    <div class="side-sec">
+      <div class="side-head"><span class="tri">&#x25BE;</span> Channels</div>
+      <a class="chan on" href="#"><span class="hash">#</span>too-much-ai</a>
+    </div>
+    <a class="side-join" id="sideJoin" href="#"><span class="plus">+</span> Ask Alejo to join</a>
+  </aside>
+  <main class="main">
+    <div class="chead">
+      <h1><span class="hash">#</span> too-much-ai</h1>
+      <span class="members" id="members" title="Members"></span>
+    </div>
+    <div class="ctabs"><span class="tab on">Messages</span><span class="tab note">Alejo's posts · updated daily</span></div>
+    <div class="scroller" id="scroller">
+      <div class="intro" id="intro"></div>
+      <div id="feed"></div>
+      <div class="nomatch" id="nomatch" hidden>No posts match your search.</div>
+    </div>
+    <div class="composer">
+      <div class="box">
+        <div class="placeholder">Message #too-much-ai</div>
+        <div class="row">
+          <span class="guest">You're reading from outside the workspace. Want to join the conversation?</span>
+          <a class="joinbtn" id="joinBtn" href="#">Email Alejo to join</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <aside class="thread" id="thread" hidden aria-label="Thread"></aside>
+</div>
+<div class="toast" id="toast" role="dialog" aria-labelledby="toastTitle" hidden>
+  <button class="x" id="toastClose" aria-label="Close">&times;</button>
+  <div class="toast-head"><img src="/slack/team.png" alt=""><div><b id="toastTitle">Enjoying #too-much-ai?</b><span>AI Uplift for EA</span></div></div>
+  <p>It's a small group of people swapping AI tips, questions and hopes most days. Replies are only readable inside. If you'd like in, email Alejo.</p>
+  <div class="toast-actions"><a class="joinbtn" id="toastJoin" href="#">Email Alejo</a><button class="later" id="toastLater">Not now</button></div>
+</div>
+<script src="/slack/feed.js"></script>
+<script src="/slack/slack.js"></script>
+</body>
+</html>

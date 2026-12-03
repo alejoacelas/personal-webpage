@@ -45,3 +45,6 @@ wiki/data.js
 !.env.example
 .projects/
 .claude/
+
+# The Slack page built for looking at locally. Only slack/feed.publish.js is deployed.
+slack/feed.js

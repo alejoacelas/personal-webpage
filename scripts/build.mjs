@@ -23,4 +23,12 @@ const published = JSON.parse((await readFile(data, 'utf8')).replace(/^window\.DA
 const text = textFiles(published);
 for (const [name, content] of text.files) { await mkdir(path.dirname(`dist/${name}`), { recursive: true }); await writeFile(`dist/${name}`, content); }
 await writeFile('dist/index.html', page.replace(/<!-- as-text:[^>]*-->/, text.html));
-console.log(`dist/: index.html, ${local.join(', ')}, public/ and ${text.files.size} text files`);
+
+// The Slack page (/slack): its files, and the published feed that `node slack/build.mjs --release` wrote after its checks.
+const feed = 'slack/feed.publish.js';
+try { await access(feed); } catch { throw new Error(`${feed} is missing: run \`node slack/build.mjs --release\` first`); }
+if (!(await readFile(feed, 'utf8')).startsWith('window.FEED = ')) throw new Error(`${feed} is not a feed file`);
+await mkdir('dist/slack', { recursive: true });
+for (const f of ['index.html', 'slack.css', 'slack.js', 'team.png', 'alejo.jpg']) await cp(`slack/${f}`, `dist/slack/${f}`);
+await cp(feed, 'dist/slack/feed.js');
+console.log(`dist/: index.html, ${local.join(', ')}, public/, slack/ and ${text.files.size} text files`);

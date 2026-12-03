@@ -19,6 +19,11 @@ sites and things he said on calls.
   into `dist/`, and writes every work as plain text (`llms.txt`, `works.txt`,
   `works/<id>.txt`, `topics/<id>.txt`) so AI assistants can read the site. Vercel runs
   it on every push to `main`.
+- `slack/` is a second page, alejoacelas.com/slack: Alejo's posts in the #too-much-ai
+  Slack channel, drawn the way Slack draws them. `node slack/build.mjs --release` writes
+  `slack/feed.publish.js` from a private copy of the channel and the same sharing marks.
+  Other people's replies are only counted; the page draws them as blurred placeholder
+  letters, and the build writes nothing if anyone else's name or words remain.
 - `api/rank.mjs` re-sorts search results by how well each answers the visitor's
   question, and `api/search.mjs` returns search results as plain text. The page keeps
   its own word-matching order when the endpoints are absent.
@@ -30,8 +35,10 @@ sites and things he said on calls.
 - `node wiki/build.mjs --review`: build `wiki/data.js` with every work that isn't
   left out, for checking the sharing marks. That file is ignored and never deployed.
 - `node wiki/shoot.mjs`: take headless screenshots of the page.
+- `node slack/build.mjs`: build `slack/feed.js` to look at the Slack page locally.
 
 ## How it is published
 
 A weekly run on Alejo's computer collects his new work, marks what can be public,
-has a second agent check it, and commits a new `wiki/data.publish.js` to `main`.
+has a second agent check it, and commits a new `wiki/data.publish.js` to `main`. A
+daily run does the same for the Slack page's `slack/feed.publish.js`.

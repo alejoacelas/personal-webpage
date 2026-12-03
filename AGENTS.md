@@ -13,6 +13,13 @@ The run's brief, the sharing criteria, the annotation briefs and the private sam
 are in the private desk folder
 `~/best/systems/desk/requested/2026-11/2026-11-21-website-wiki`; start with its `README.md`.
 
+## Daily Slack page run
+
+`/slack` shows Alejo's posts in #too-much-ai the way Slack shows them. Every day at 07:30
+a scheduled run on the main Mac fetches the channel, has Claude mark new posts with the
+same criteria, and deploys by committing `slack/feed.publish.js` to `main`. Its script,
+briefs and marks are in the same desk folder, under `slack-page/`.
+
 ## Secrets
 
 - `OPENROUTER_API_KEY` (in the ignored `.env`): the search bar's re-sorting step calls Jev through
