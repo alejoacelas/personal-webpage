@@ -93,10 +93,15 @@
       ${others ? `<div class="tjoin">${p.hidden && !p.me ? 'Posts and replies' : 'Replies'} from other members are only readable inside the workspace.</div>` : ''}</div>`;
     pane.hidden = false;
     document.querySelector('.app').classList.add('with-thread');
-    $('closeThread').onclick = () => { history.replaceState(null, '', location.pathname); closeThread(); };
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    $('closeThread').onclick = leaveThread;
+    // Opening a thread is a step the browser's back button undoes.
+    if (location.hash !== '#' + id) history.pushState({ thread: id }, '', '#' + id);
   }
   function closeThread() { $('thread').hidden = true; document.querySelector('.app').classList.remove('with-thread'); }
+  // Closing goes back to the step before the thread when there is one, so back and close agree.
+  function leaveThread() { if (history.state?.thread) history.back(); else { history.replaceState(null, '', location.pathname); closeThread(); } }
+  window.addEventListener('popstate', () => { const id = location.hash.slice(1); if (byId.has(id)) openThread(id); else closeThread(); });
+  document.querySelector('.chan').addEventListener('click', e => { e.preventDefault(); $('q').value = ''; $('q').dispatchEvent(new Event('input')); if (!$('thread').hidden) leaveThread(); scroller.scrollTop = scroller.scrollHeight; });
   $('feed').addEventListener('click', e => { const b = e.target.closest('[data-thread]'); if (b) openThread(b.dataset.thread); });
   if (byId.has(location.hash.slice(1))) { openThread(location.hash.slice(1)); document.getElementById(location.hash.slice(1)).scrollIntoView({ block: 'center' }); }
 
@@ -146,6 +151,6 @@
     if (!lb.hidden) closeLightbox();
     else if (!ai.hidden) ai.hidden = true;
     else if (!dlg.hidden) closeJoin();
-    else if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
+    else if (!$('thread').hidden) leaveThread();
   });
 })();
