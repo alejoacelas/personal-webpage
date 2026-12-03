@@ -2,8 +2,6 @@
 // Other people's replies arrive as placeholder letters only; the page blurs them.
 (() => {
   const F = window.FEED, $ = id => document.getElementById(id);
-  const MAIL = 'mailto:alejoacelas@gmail.com?subject=' + encodeURIComponent('Joining #too-much-ai') +
-    '&body=' + encodeURIComponent("Hi Alejo,\n\nI saw #too-much-ai on your website and I'd like to join the AI Uplift for EA Slack.\n\n");
   const ME = { name: 'Alejandro Acelas', img: '/slack/alejo.jpg' };
   const COLORS = ['#e8912d', '#2bac76', '#1d9bd1', '#e01e5a', '#ecb22e', '#9b59b6', '#4d7ea8', '#c0617b'];
   const date = ts => new Date(Number(ts) * 1000);
@@ -53,7 +51,18 @@
   $('feed').innerHTML = html;
   const scroller = $('scroller');
   scroller.scrollTop = scroller.scrollHeight;
-  for (const id of ['joinBtn', 'sideJoin']) $(id).href = MAIL;
+  // ---- Joining: every join link opens a dialog in the middle of the screen with Alejo's address and a copy button.
+  const dlg = $('joinDialog'), copyBtn = $('copyEmail');
+  function openJoin(e) { e.preventDefault(); copyBtn.textContent = 'Copy'; dlg.hidden = false; copyBtn.focus(); }
+  const closeJoin = () => { dlg.hidden = true; };
+  document.addEventListener('click', e => { if (e.target.closest('.join-open')) openJoin(e); });
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.jd-x')) closeJoin(); });
+  copyBtn.onclick = async () => {
+    const email = $('joinEmail').textContent;
+    try { await navigator.clipboard.writeText(email); }
+    catch { const r = document.createRange(); r.selectNodeContents($('joinEmail')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+    copyBtn.textContent = 'Copied';
+  };
 
   // ---- Threads, in the right-hand pane like Slack's.
   // Like Slack, a message from the same person within five minutes of their last one goes under it without a header.
@@ -72,7 +81,7 @@
     pane.innerHTML = `<div class="thead"><div><b>Thread</b><small># too-much-ai</small></div><button id="closeThread" aria-label="Close thread">&times;</button></div>
       <div class="tscroll"><div class="msg">${mine}<div class="body">${head(ME.name, p.ts)}<div class="text">${p.html}</div>${extras(p)}</div></div>
       <div class="tcount">${p.replies.length} ${p.replies.length === 1 ? 'reply' : 'replies'}</div>${p.replies.map(reply).join('')}
-      ${others ? `<div class="tjoin">Replies from other members are only readable inside the workspace. <a href="${MAIL}">Email Alejo to join</a>.</div>` : ''}</div>`;
+      ${others ? `<div class="tjoin">Replies from other members are only readable inside the workspace. <a href="#" class="join-open">Email Alejo to join</a>.</div>` : ''}</div>`;
     pane.hidden = false;
     document.querySelector('.app').classList.add('with-thread');
     $('closeThread').onclick = () => { history.replaceState(null, '', location.pathname); closeThread(); };
@@ -96,6 +105,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
+    if (!dlg.hidden) closeJoin();
+    else if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
   });
 })();

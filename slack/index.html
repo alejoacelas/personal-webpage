@@ -33,7 +33,7 @@
       <div class="side-head"><span class="tri">&#x25BE;</span> Channels</div>
       <a class="chan on" href="#"><span class="hash">#</span>too-much-ai</a>
     </div>
-    <a class="side-join" id="sideJoin" href="#"><span class="plus">+</span> Ask Alejo to join</a>
+    <a class="side-join join-open" id="sideJoin" href="#"><span class="plus">+</span> Ask Alejo to join</a>
   </aside>
   <main class="main">
     <div class="chead">
@@ -50,12 +50,20 @@
       <div class="box">
         <div class="row">
           <span class="guest">You're reading from outside the workspace. Want to join the conversation?</span>
-          <a class="joinbtn" id="joinBtn" href="#">Email Alejo to join</a>
+          <a class="joinbtn join-open" id="joinBtn" href="#">Email Alejo to join</a>
         </div>
       </div>
     </div>
   </main>
   <aside class="thread" id="thread" hidden aria-label="Thread"></aside>
+</div>
+<div class="jd" id="joinDialog" role="dialog" aria-modal="true" aria-labelledby="jdTitle" hidden>
+  <div class="jd-box">
+    <button class="jd-x" aria-label="Close">&times;</button>
+    <div class="jd-head"><img src="/slack/team.png" alt=""><div><b id="jdTitle">Join #too-much-ai</b><span>AI Uplift for EA</span></div></div>
+    <p>Email Alejo and say a line about yourself. He'll send you an invite.</p>
+    <div class="jd-row"><code id="joinEmail">alejoacelas@gmail.com</code><button class="joinbtn" id="copyEmail">Copy</button></div>
+  </div>
 </div>
 <script src="/slack/feed.js"></script>
 <script src="/slack/slack.js"></script>
