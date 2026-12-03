@@ -149,6 +149,14 @@ button.att { cursor: zoom-in; }
 .guest { font-size: 13px; color: var(--muted); }
 .joinbtn { flex: none; display: inline-block; background: var(--green); color: #fff; font-weight: 700; font-size: 13px; line-height: 28px; height: 28px; padding: 0 12px; border-radius: 4px; }
 .joinbtn:hover { background: #148567; text-decoration: none; }
+.btns { display: flex; gap: 8px; flex: none; }
+.aibtn { height: 28px; padding: 0 12px; border: 1px solid #bbbabb; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.aibtn:hover { background: var(--hover); }
+.ai-opts { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; font-size: 14px; }
+.ai-opts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.ai-opts input { accent-color: var(--green); margin: 0; }
+.ai-prompt { margin: 0 0 12px; max-height: 180px; overflow: auto; white-space: pre-wrap; font: 12px/1.45 Monaco, Menlo, Consolas, monospace; color: #454245; background: #f8f8f8; border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.ai-actions { display: flex; justify-content: flex-end; }
 
 /* Join dialog */
 .jd { position: fixed; inset: 0; z-index: 30; background: rgba(29,28,29,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -178,4 +186,5 @@ button.joinbtn { border: 0; cursor: pointer; font-family: inherit; }
   .topbar .back { font-size: 12px; }
   .search { width: 40vw; margin-left: 40px; }
   .box .row { flex-direction: column; align-items: stretch; text-align: center; }
+  .btns > * { flex: 1; text-align: center; }
 }

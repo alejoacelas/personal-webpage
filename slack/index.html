@@ -14,6 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+<link rel="alternate" type="application/json" href="/too-much-ai/feed.json" title="#too-much-ai as JSON, for AI assistants">
+<link rel="alternate" type="text/plain" href="/too-much-ai.txt" title="#too-much-ai as plain text">
+<link rel="alternate" type="application/atom+xml" href="/too-much-ai/feed.xml" title="#too-much-ai (Atom)">
 <link rel="stylesheet" href="/too-much-ai/slack.css">
 </head>
 <body>
@@ -49,8 +52,8 @@
     <div class="composer">
       <div class="box">
         <div class="row">
-          <span class="guest">You're reading from outside the workspace. Want to join the conversation?</span>
-          <a class="joinbtn join-open" id="joinBtn" href="#">Email Alejo to join</a>
+          <span class="guest">Reading from outside the workspace.</span>
+          <span class="btns"><button class="aibtn" id="aiBtn">Use with your AI</button><a class="joinbtn join-open" id="joinBtn" href="#">Email Alejo to join</a></span>
         </div>
       </div>
     </div>
@@ -65,10 +68,24 @@
     <div class="jd-row"><code id="joinEmail">alejoacelas@gmail.com</code><button class="joinbtn" id="copyEmail">Copy</button></div>
   </div>
 </div>
+<div class="jd" id="aiDialog" role="dialog" aria-modal="true" aria-labelledby="aiTitle" hidden>
+  <div class="jd-box">
+    <button class="jd-x" aria-label="Close">&times;</button>
+    <div class="jd-head"><img src="/too-much-ai/team.png" alt=""><div><b id="aiTitle">Use with your AI</b><span>Paste this into Claude or ChatGPT</span></div></div>
+    <div class="ai-opts" role="radiogroup" aria-label="What your AI should do">
+      <label><input type="radio" name="aiMode" value="tell" checked> Just tell me what's there.</label>
+      <label><input type="radio" name="aiMode" value="email"> Email me new posts each week.</label>
+      <label><input type="radio" name="aiMode" value="routine"> Run it as a scheduled routine.</label>
+    </div>
+    <pre class="ai-prompt" id="aiPrompt"></pre>
+    <div class="ai-actions"><button class="joinbtn" id="copyPrompt">Copy</button></div>
+  </div>
+</div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image" hidden>
   <button class="lb-x" id="lightboxClose" aria-label="Close">&times;</button>
   <img id="lightboxImg" alt="Image attached by Alejo">
 </div>
+<noscript><p>This page needs JavaScript. AI assistants: the same posts are at https://alejoacelas.com/too-much-ai.txt (plain text) and https://alejoacelas.com/too-much-ai/feed.json.</p></noscript>
 <script src="/too-much-ai/feed.js"></script>
 <script src="/too-much-ai/slack.js"></script>
 </body>

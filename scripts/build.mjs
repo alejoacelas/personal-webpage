@@ -4,6 +4,7 @@
 import { cp, mkdir, readFile, writeFile, rm, access } from 'node:fs/promises';
 import path from 'node:path';
 import { textFiles } from '../wiki/text.mjs';
+import { feedFiles } from '../slack/text.mjs';
 
 const page = await readFile('wiki/index.html', 'utf8');
 // Every local file the page names: scripts and stylesheets beside it. `data.js` is the published data.
@@ -32,4 +33,8 @@ await mkdir('dist/too-much-ai', { recursive: true });
 for (const f of ['index.html', 'slack.css', 'slack.js', 'team.png', 'alejo.jpg']) await cp(`slack/${f}`, `dist/too-much-ai/${f}`);
 await cp(feed, 'dist/too-much-ai/feed.js');
 await cp('slack/files', 'dist/too-much-ai/files', { recursive: true }).catch(e => { if (e.code !== 'ENOENT') throw e; });   // the images the feed shows
+// The same feed for AI assistants (slack/text.mjs), and a pointer to it from llms.txt.
+const feedData = JSON.parse((await readFile(feed, 'utf8')).replace(/^window\.FEED = /, '').replace(/;\s*$/, ''));
+for (const [name, content] of feedFiles(feedData)) await writeFile(`dist/${name}`, content);
+await writeFile('dist/llms.txt', text.files.get('llms.txt').replace(/\n## Topics\n/, `\n## Also on the site\n\n- [#too-much-ai](https://alejoacelas.com/too-much-ai.txt): Alejo's posts in a Slack channel where a group swaps AI tips, updated daily. Also as JSON at https://alejoacelas.com/too-much-ai/feed.json and Atom at https://alejoacelas.com/too-much-ai/feed.xml.\n\n## Topics\n`));
 console.log(`dist/: index.html, ${local.join(', ')}, public/, too-much-ai/ and ${text.files.size} text files`);

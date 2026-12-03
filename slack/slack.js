@@ -112,6 +112,26 @@
     if (!q) scroller.scrollTop = scroller.scrollHeight;
   });
 
+  // ---- "Use with your AI": a prompt to paste into the visitor's assistant, pointing it at the feed made for AI.
+  const ai = $('aiDialog'), FEED_URL = 'https://alejoacelas.com/too-much-ai/feed.json', TXT_URL = 'https://alejoacelas.com/too-much-ai.txt';
+  const BASE_PROMPT = `Alejo Acelas publishes his posts from #too-much-ai, a Slack channel where a group of people swap AI tips, questions and hopes, at ${FEED_URL} (JSON; the same as plain text, newest first, at ${TXT_URL}). In the JSON, "posts" are oldest first; each has "date", "url", "text" and "replies" (his own replies are in "by_alejo"). Posts with "text": null are by other members and are not shown, and "[redacted]" marks passages about other people that are left out, so don't guess at them.`;
+  const ASK = {
+    tell: 'Fetch it and tell me what\'s there: the main tips and ideas from the most recent posts, newest first, a line or two each with its link. Then ask me which I want to dig into.',
+    email: 'Every week, fetch it again and email me the posts dated after your last check, each as a two-line summary with its link. Set this up with the tools you have; if you can\'t send email or run weekly, tell me what I need to connect.',
+    routine: 'Set this up as a scheduled routine (for example a Claude Code routine, a scheduled task or a cron job) that runs every morning, fetches it, and tells me about posts dated after the last run, one line each with its link. Tell me what you set up.',
+  };
+  const promptFor = mode => `${BASE_PROMPT}\n\n${ASK[mode] || ASK.tell}`;
+  const showPrompt = () => { $('aiPrompt').textContent = promptFor(ai.querySelector('input[name=aiMode]:checked').value); $('copyPrompt').textContent = 'Copy'; };
+  $('aiBtn').onclick = () => { showPrompt(); ai.hidden = false; $('copyPrompt').focus(); };
+  ai.addEventListener('change', showPrompt);
+  ai.addEventListener('click', e => { if (e.target === ai || e.target.closest('.jd-x')) ai.hidden = true; });
+  $('copyPrompt').onclick = async () => {
+    const text = $('aiPrompt').textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch { const r = document.createRange(); r.selectNodeContents($('aiPrompt')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+    $('copyPrompt').textContent = 'Copied';
+  };
+
   // ---- An image opens larger over the page, as in Slack.
   const lb = $('lightbox');
   document.addEventListener('click', e => {
@@ -124,6 +144,7 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!lb.hidden) closeLightbox();
+    else if (!ai.hidden) ai.hidden = true;
     else if (!dlg.hidden) closeJoin();
     else if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
   });

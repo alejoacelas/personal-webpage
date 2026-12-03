@@ -124,9 +124,11 @@ function filesOf(ts, shown, post) {
     if (!ix) { imgStatus.push({ file: f.id, post, state: 'not downloaded' }); return tile(f); }
     if (!mk) { imgTodo.push({ file: f.id, post, ts, image: path.join(page, ix.clean) }); imgStatus.push({ file: f.id, post, state: 'unmarked' }); return tile(f, ix); }
     if (mk.share !== 'show') { imgStatus.push({ file: f.id, post, state: 'held', why: mk.reason || '' }); return tile(f, ix); }
-    const name = 'i' + hashOf(f.id, 12) + '.webp';
-    publishFiles.set(name, path.join(page, ix.clean));
-    imgStatus.push({ file: f.id, post, state: 'shown' });
+    // Regions with other people's details are published only from the redacted copy (images.py), never the clean one.
+    if (mk.regions?.length && !ix.redacted) { imgStatus.push({ file: f.id, post, state: 'not redacted yet' }); return tile(f, ix); }
+    const name = 'i' + hashOf(f.id + (mk.regions?.length ? JSON.stringify(mk.regions) : ''), 12) + '.webp';
+    publishFiles.set(name, path.join(page, mk.regions?.length ? ix.redacted : ix.clean));
+    imgStatus.push({ file: f.id, post, state: 'shown', ...(mk.regions?.length ? { regions_blurred: mk.regions.length, why: mk.reason || '' } : {}) });
     return { img: `/too-much-ai/files/${name}`, w: ix.w, h: ix.h };
   });
 }
@@ -151,7 +153,14 @@ for (const p of posts) {
   let work;
   try {
     d.item.messages.forEach((m, i) => { m.n = i; });
-    work = applyEdits({ item: d.item, ann: d.ann, repo: null, excerpt: null }, d.rec);
+    // `blur` (the Slack page's own edit): exact passages about other people, shown as placeholder letters instead.
+    const { blur = [], ...edits } = d.rec.edits || {};
+    work = applyEdits({ item: d.item, ann: d.ann, repo: null, excerpt: null }, { ...d.rec, edits });
+    for (const b of blur) {
+      if (!b || b.includes('\n')) throw new Error(`${p.id}: a blur passage must be one line of text`);
+      if (!d.item.messages.some(m => m.text.includes(b))) throw new Error(`${p.id}: text to blur not found: ${JSON.stringify(b.slice(0, 80))}`);
+      for (const m of work.item.messages) m.text = m.text.split(b).join(`\u0002${b.length}\u0002`);
+    }
   } catch (err) { todo.push({ p, d, error: err.message }); out.push(hiddenPost(p.top)); status.push({ id: p.id, title, state: 'unmarked', why: `its mark no longer fits the text: ${err.message}`, from: d.from }); continue; }
   const shownByTs = new Map(work.item.messages.map(m => [m.ts, m]));
   const top = shownByTs.get(p.ts);
@@ -167,7 +176,8 @@ for (const p of posts) {
     }
     // A channel link without its name: this channel by name, any other as a generic one (channel names can name clients).
     const text = keep.join('\n').replace(/<#C0B9PH0TA7J>/g, '#too-much-ai').replace(/<#[A-Z0-9]+>/g, '#a-channel');
-    const html = slackHtml(text).replace(/<p>\u0001<\/p>/g, '\u0001').replace(/\u0001+/g, () => `<blockquote class="redacted"><span class="blur">${placeholder(m.ts + 'q', 60)}</span></blockquote>`);
+    let k = 0;
+    const html = slackHtml(text).replace(/\u0002(\d+)\u0002/g, (_, n) => `<span class="blur">${placeholder(m.ts + 'b' + k++, Number(n))}</span>`).replace(/<p>\u0001<\/p>/g, '\u0001').replace(/\u0001+/g, () => `<blockquote class="redacted"><span class="blur">${placeholder(m.ts + 'q', 60)}</span></blockquote>`);
     return { ts: m.ts, html, reactions: (m.reactions || []).map(r => [emoji(r.name), r.count]).filter(r => r[0]), files: filesOf(m.ts, true, p.id) };
   };
   const post = { id: 'p' + hashOf(p.id), me: true, ...msg(top), edited: d.mark === 'edit', replies: threadOf(p.replies, shownByTs, msg) };
@@ -196,7 +206,7 @@ const kept = new Set(status.filter(s => s.state === 'out').flatMap(s => [...(s.r
 for (const pr of problems(out, { keep_names: [...kept] }, people)) problemsFound.push(`page: ${pr}`);
 
 // ---- Outputs.
-const plain = h => String(h || '').replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g, '$2 ($1)').replace(/<blockquote class="redacted">.*?<\/blockquote>/g, '[quoted text hidden]\n').replace(/<\/(p|li|blockquote|pre)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+const plain = h => String(h || '').replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g, '$2 ($1)').replace(/<blockquote class="redacted">.*?<\/blockquote>/g, '[quoted text hidden]\n').replace(/<span class="blur">[^<]*<\/span>/g, '[blurred]').replace(/<\/(p|li|blockquote|pre)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
 const show = id => {
   const post = shownById.get(id);
   if (!post) return `${'='.repeat(80)}\nPOST ${id}\nnot on the page (${status.find(s => s.id === id)?.state || 'not found'})`;
@@ -262,7 +272,7 @@ if (arg('--record')) {
     taken_down: before ? status.filter(s => s.state !== 'out' && before[s.id] === 'out').map(s => ({ id: s.id, title: s.title, why: s.why })) : [],
     held: pick('held'), unmarked: pick('unmarked'), left_out: pick('left out'),
     posts_by_others_shown_blurred: theirPosts.length,
-    images: { shown: imgStatus.filter(i => i.state === 'shown').length, held: imgStatus.filter(i => i.state === 'held'), unmarked: imgStatus.filter(i => i.state !== 'shown' && i.state !== 'held') },
+    images: { shown: imgStatus.filter(i => i.state === 'shown').length, shown_with_regions_blurred: imgStatus.filter(i => i.regions_blurred), held: imgStatus.filter(i => i.state === 'held'), unmarked: imgStatus.filter(i => i.state !== 'shown' && i.state !== 'held') },
     his_replies_hidden_until_marked: status.filter(s => s.hidden_replies_of_his).map(s => ({ id: s.id, count: s.hidden_replies_of_his })),
   };
   await writeFile(arg('--record'), JSON.stringify(record, null, 1) + '\n');
