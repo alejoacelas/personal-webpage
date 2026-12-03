@@ -15,7 +15,7 @@ are in the private desk folder
 
 ## Daily Slack page run
 
-`/too-much-ai` (with `/slack` redirecting to it) shows Alejo's posts in #too-much-ai the way Slack shows them. Every day at 07:30
+`/too-much-ai` shows Alejo's posts in #too-much-ai the way Slack shows them. Every day at 07:30
 a scheduled run on the main Mac fetches the channel, has Claude mark new posts with the
 same criteria, and deploys by committing `slack/feed.publish.js` to `main`. Its script,
 briefs and marks are in the same desk folder, under `slack-page/`.

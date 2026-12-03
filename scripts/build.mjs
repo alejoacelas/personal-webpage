@@ -24,7 +24,7 @@ const text = textFiles(published);
 for (const [name, content] of text.files) { await mkdir(path.dirname(`dist/${name}`), { recursive: true }); await writeFile(`dist/${name}`, content); }
 await writeFile('dist/index.html', page.replace(/<!-- as-text:[^>]*-->/, text.html));
 
-// The Slack page (/too-much-ai; /slack redirects there): its files, and the published feed that `node slack/build.mjs --release` wrote after its checks.
+// The Slack page (/too-much-ai): its files, and the published feed that `node slack/build.mjs --release` wrote after its checks.
 const feed = 'slack/feed.publish.js';
 try { await access(feed); } catch { throw new Error(`${feed} is missing: run \`node slack/build.mjs --release\` first`); }
 if (!(await readFile(feed, 'utf8')).startsWith('window.FEED = ')) throw new Error(`${feed} is not a feed file`);

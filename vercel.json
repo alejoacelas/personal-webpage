@@ -23,17 +23,5 @@
     "deploymentEnabled": {
       "wiki": false
     }
-  },
-  "redirects": [
-    {
-      "source": "/slack",
-      "destination": "/too-much-ai",
-      "permanent": true
-    },
-    {
-      "source": "/slack/:path*",
-      "destination": "/too-much-ai/:path*",
-      "permanent": true
-    }
-  ]
+  }
 }
