@@ -53,7 +53,7 @@
   $('feed').innerHTML = html;
   const scroller = $('scroller');
   scroller.scrollTop = scroller.scrollHeight;
-  for (const id of ['joinBtn', 'sideJoin', 'toastJoin']) $(id).href = MAIL;
+  for (const id of ['joinBtn', 'sideJoin']) $(id).href = MAIL;
 
   // ---- Threads, in the right-hand pane like Slack's.
   // Like Slack, a message from the same person within five minutes of their last one goes under it without a header.
@@ -94,28 +94,8 @@
     if (!q) scroller.scrollTop = scroller.scrollHeight;
   });
 
-  // ---- After a long read, a soft invitation. Closing it keeps it away for two weeks.
-  const KEY = 'tooMuchAiInviteClosed', toast = $('toast');
-  const closedRecently = () => { try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < 14 * 864e5; } catch { return false; } };
-  // Only scrolling the reader does counts, not the page settling or the pane resizing when a thread opens.
-  let travelled = 0, lastTop = scroller.scrollTop, lastInput = 0;
-  for (const ev of ['wheel', 'touchmove', 'keydown']) scroller.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true });
-  document.addEventListener('keydown', () => { lastInput = Date.now(); });
-  scroller.addEventListener('pointermove', e => { if (e.buttons) lastInput = Date.now(); }, { passive: true });   // dragging the scroll bar
-  function onScroll(el) {
-    const delta = Math.abs(el.scrollTop - lastTop); lastTop = el.scrollTop;
-    if (Date.now() - lastInput > 600) return;
-    travelled += delta;
-    if (toast.hidden && !closedRecently() && travelled > 4 * el.clientHeight) toast.hidden = false;
-  }
-  scroller.addEventListener('scroll', () => onScroll(scroller), { passive: true });
-  const dismiss = () => { toast.hidden = true; try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
-  $('toastClose').onclick = dismiss;
-  $('toastLater').onclick = dismiss;
-  $('toastJoin').addEventListener('click', dismiss);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!toast.hidden) dismiss();
-    else if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
+    if (!$('thread').hidden) { history.replaceState(null, '', location.pathname); closeThread(); }
   });
 })();
