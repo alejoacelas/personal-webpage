@@ -19,7 +19,7 @@ sites and things he said on calls.
   into `dist/`, and writes every work as plain text (`llms.txt`, `works.txt`,
   `works/<id>.txt`, `topics/<id>.txt`) so AI assistants can read the site. Vercel runs
   it on every push to `main`.
-- `slack/` is a second page, alejoacelas.com/slack: Alejo's posts in the #too-much-ai
+- `slack/` is a second page, alejoacelas.com/too-much-ai: Alejo's posts in the #too-much-ai
   Slack channel, drawn the way Slack draws them. `node slack/build.mjs --release` writes
   `slack/feed.publish.js` from a private copy of the channel and the same sharing marks.
   Other people's replies are only counted; the page draws them as blurred placeholder

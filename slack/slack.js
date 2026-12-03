@@ -1,8 +1,8 @@
-// alejoacelas.com/slack: draws window.FEED (written by slack/build.mjs) the way Slack draws a channel.
+// alejoacelas.com/too-much-ai: draws window.FEED (written by slack/build.mjs) the way Slack draws a channel.
 // Other people's replies arrive as placeholder letters only; the page blurs them.
 (() => {
   const F = window.FEED, $ = id => document.getElementById(id);
-  const ME = { name: 'Alejandro Acelas', img: '/slack/alejo.jpg' };
+  const ME = { name: 'Alejandro Acelas', img: '/too-much-ai/alejo.jpg' };
   const COLORS = ['#e8912d', '#2bac76', '#1d9bd1', '#e01e5a', '#ecb22e', '#9b59b6', '#4d7ea8', '#c0617b'];
   const date = ts => new Date(Number(ts) * 1000);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

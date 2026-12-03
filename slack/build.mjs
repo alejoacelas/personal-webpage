@@ -1,4 +1,4 @@
-// Builds the data for alejoacelas.com/slack: Alejo's own top-level posts in #too-much-ai (AI Uplift for EA),
+// Builds the data for alejoacelas.com/too-much-ai: Alejo's own top-level posts in #too-much-ai (AI Uplift for EA),
 // shown the way Slack shows them. Other people's replies are only counted and drawn as blurred placeholder
 // text made here, so none of their words, names or pictures reach the page. Alejo's own replies are shown, with
 // anything he quotes replaced by a placeholder.
@@ -127,7 +127,7 @@ function filesOf(ts, shown, post) {
     const name = 'i' + hashOf(f.id, 12) + '.webp';
     publishFiles.set(name, path.join(page, ix.clean));
     imgStatus.push({ file: f.id, post, state: 'shown' });
-    return { img: `/slack/files/${name}`, w: ix.w, h: ix.h };
+    return { img: `/too-much-ai/files/${name}`, w: ix.w, h: ix.h };
   });
 }
 // A message that isn't shown: placeholder letters of about its length, its reaction counts and blurred attachments.
