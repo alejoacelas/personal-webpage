@@ -81,7 +81,7 @@
     pane.innerHTML = `<div class="thead"><div><b>Thread</b><small># too-much-ai</small></div><button id="closeThread" aria-label="Close thread">&times;</button></div>
       <div class="tscroll"><div class="msg">${mine}<div class="body">${head(ME.name, p.ts)}<div class="text">${p.html}</div>${extras(p)}</div></div>
       <div class="tcount">${p.replies.length} ${p.replies.length === 1 ? 'reply' : 'replies'}</div>${p.replies.map(reply).join('')}
-      ${others ? `<div class="tjoin">Replies from other members are only readable inside the workspace. <a href="#" class="join-open">Email Alejo to join</a>.</div>` : ''}</div>`;
+      ${others ? `<div class="tjoin">Replies from other members are only readable inside the workspace.</div>` : ''}</div>`;
     pane.hidden = false;
     document.querySelector('.app').classList.add('with-thread');
     $('closeThread').onclick = () => { history.replaceState(null, '', location.pathname); closeThread(); };
