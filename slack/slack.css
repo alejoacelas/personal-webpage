@@ -188,3 +188,4 @@ button.joinbtn { border: 0; cursor: pointer; font-family: inherit; }
   .box .row { flex-direction: column; align-items: stretch; text-align: center; }
   .btns > * { flex: 1; text-align: center; }
 }
+.hiddenpost .att.tile { max-height: 140px; }
