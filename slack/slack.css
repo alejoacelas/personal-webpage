@@ -129,9 +129,8 @@ a:hover { text-decoration: underline; }
 
 /* Composer */
 .composer { padding: 0 20px 20px; }
-.box { border: 1px solid #bbbabb; border-radius: 8px; padding: 10px 12px 8px; }
-.placeholder { color: #868686; margin-bottom: 8px; }
-.box .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #eee; padding-top: 8px; }
+.box { border: 1px solid #bbbabb; border-radius: 8px; padding: 8px 12px; }
+.box .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .guest { font-size: 13px; color: var(--muted); }
 .joinbtn { flex: none; display: inline-block; background: var(--green); color: #fff; font-weight: 700; font-size: 13px; line-height: 28px; height: 28px; padding: 0 12px; border-radius: 4px; }
 .joinbtn:hover { background: #148567; text-decoration: none; }
