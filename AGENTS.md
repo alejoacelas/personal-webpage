@@ -1,5 +1,8 @@
 # alejoacelas.com
 
+Purpose: Alejo's public websites and writing.
+Tag: websites
+
 The site is the page in `wiki/`, and `main` is what is live.
 
 ## Weekly run
