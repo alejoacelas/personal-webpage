@@ -18,7 +18,10 @@ const text = body.filter(e => e.paragraph).map(e => e.paragraph.elements.map(x =
   return url && t.trim() ? t.replace(/^(\s*)(.*?)(\s*)$/s, (_, a, b, c) => `${a}[${b}](${url})${c}`) : t;
 }).join('')).join('');
 const plain = s => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-const cv = { roles: [], other: [], education: [] };
+// The date shown as "Last updated" is when the Doc was last changed.
+const updated = JSON.parse(execFileSync('gog', ['drive', 'get', DOC, '--json', '-a', 'alejoacelas@gmail.com'], { encoding: 'utf8' })).file.modifiedTime;
+if (!/^\d{4}-\d\d-\d\d/.test(updated || '')) throw new Error('Could not read when the Doc was last changed');
+const cv = { updated: updated.slice(0, 10), roles: [], other: [], education: [] };
 let list = cv.roles, role = null;
 for (const raw of text.split('\n')) {
   const line = raw.trim();

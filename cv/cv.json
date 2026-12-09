@@ -1,4 +1,5 @@
 {
+  "updated": "2026-12-09",
   "roles": [
     {
       "title": "AI uplift consultant",
@@ -6,9 +7,9 @@
       "when": "Jun 2026–present",
       "line": "Discovering AI practices that can deliver lasting value to EA orgs",
       "points": [
-        "[Coached](https://ai-coaching-tips.vercel.app) 20+ founders and staff from the AIM community",
+        "[Coached](https://alejoacelas.com/#/w/w0ea50efadd) 20+ founders and staff from the AIM community",
         "Identified [automation opportunities](https://alejoacelas.com/#/w/wae32342688) at ImpactOps that could save 100+ hours a week of staff time",
-        "Contracted for two months at 80,000 Hours on AI [uplift projects](https://forum.effectivealtruism.org/posts/76dqaNgDxcFNsaFxD/ai-uplift-as-a-service-helping-nonprofits-have-a-slightly)",
+        "Contracted for two months at 80,000 Hours on AI [uplift projects](https://alejoacelas.com/#/w/w4b53c2fd50)",
         "Running an AI tips [Slack channel](https://alejoacelas.com/too-much-ai) with 250 members from 50+ EA & AIS orgs",
         "Hosting fortnightly calls for AI uplift staff at EA orgs"
       ]
@@ -21,7 +22,7 @@
       "points": [
         "Contributed to EBRC's [guidebook](https://ebrc.org/publications-international-nucleic-acid-synthesis-screening/) on best practices for nucleic acid synthesis screening",
         "Led a [study](https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2026.1819556/full) with CLTR evaluating AI tools for customer screening of DNA synthesis orders",
-        "Developed and open-sourced a [minimal tool](https://cliver.bio/) for screening customers of DNA orders"
+        "Developed and open-sourced a [minimal tool](https://alejoacelas.com/#/w/w50f6a8d187) for screening customers of DNA orders"
       ]
     },
     {

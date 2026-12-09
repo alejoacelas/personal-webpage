@@ -2,6 +2,7 @@
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Text with the Doc's links, kept as [words](address) in cv.json.
 const rich = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const title = r => `<h2>${esc(r.title)} <span class="org">· ${esc(r.org)}</span></h2>`;
 const left = r => `<div><div class="top">${title(r)}<span class="when">${esc(r.when)}</span></div>${r.line ? `<p class="line">${rich(r.line)}</p>` : ''}</div>`;
 
@@ -37,6 +38,7 @@ export function cvPage(cv) {
 ${roles}
 ${other}
 ${education}
+${cv.updated ? `<p class="updated">Last updated ${day(cv.updated)}</p>` : ''}
 </main>
 </body>
 </html>
@@ -45,5 +47,5 @@ ${education}
 
 export function cvText(cv) {
   const role = r => [`## ${r.title} · ${r.org} (${r.when})`, r.line, ...(r.points || []).map(p => `- ${p}`)].filter(Boolean).join('\n');
-  return `# Alejo Acelas: curriculum vitae\n\nalejoacelas@gmail.com · https://alejoacelas.com/ · https://www.linkedin.com/in/alejoacelas/ · https://calendly.com/alejoacelas/30m\n\n${cv.roles.map(role).join('\n\n')}\n\n# Other\n\n${cv.other.map(role).join('\n\n')}\n\n# Education\n\n${cv.education.map(role).join('\n\n')}\n`;
+  return `# Alejo Acelas: curriculum vitae\n\nalejoacelas@gmail.com · https://alejoacelas.com/ · https://www.linkedin.com/in/alejoacelas/ · https://calendly.com/alejoacelas/30m\n\n${cv.roles.map(role).join('\n\n')}\n\n# Other\n\n${cv.other.map(role).join('\n\n')}\n\n# Education\n\n${cv.education.map(role).join('\n\n')}\n${cv.updated ? `\nLast updated ${day(cv.updated)}\n` : ''}`;
 }
