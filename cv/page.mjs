@@ -1,7 +1,7 @@
 // The CV page (/cv) and its plain-text copy, made from cv/cv.json. `node cv/pull.mjs` writes that file from the Google Doc.
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const title = r => `<h2>${esc(r.title)} <span class="org">· ${esc(r.org)}</span></h2>`;
-const left = r => `<div>${title(r)}${r.line ? `<p class="line">${esc(r.line)}</p>` : ''}<p class="when">${esc(r.when)}</p></div>`;
+const left = r => `<div><div class="top">${title(r)}<span class="when">${esc(r.when)}</span></div>${r.line ? `<p class="line">${esc(r.line)}</p>` : ''}</div>`;
 
 export function cvPage(cv) {
   const roles = cv.roles.map(r => `<section class="role">${left(r)}<ul>${r.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>`).join('\n');

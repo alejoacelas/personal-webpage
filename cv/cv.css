@@ -14,7 +14,8 @@ h1 { font: 700 30px/1.05 var(--display); letter-spacing: -.028em; margin: 0; }
 h2 { font: 650 19px/1.2 var(--display); letter-spacing: -.015em; margin: 0; }
 h2 .org { font-weight: 450; }
 .line { font: 400 15.5px/1.4 var(--display); margin: 4px 0 0; text-wrap: pretty; }
-.when { font: 400 12.5px/1.3 var(--display); color: var(--faint); margin: 5px 0 0; font-variant-numeric: tabular-nums; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.when { font: 400 12.5px/1.3 var(--display); color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; align-content: start; font: 400 13.5px/1.42 var(--display); color: var(--soft); }
 li { padding-left: 14px; position: relative; text-wrap: pretty; }
 li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; border-top: 1px solid #16130f73; }
@@ -32,17 +33,18 @@ li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; b
 /* The PDF is this page printed: white paper, no button, and the two columns kept. */
 @media print {
   @page { size: A4; margin: 10mm 13mm; }
-  body { padding: 0; background: #fff; font-size: 10.5pt; }
+  :root { --display: "Helvetica Neue", Helvetica, Arial, sans-serif; }   /* the PDF uses a plain, standard face */
+  body { padding: 0; background: #fff; font-size: 10pt; }
   .cv { max-width: none; box-shadow: none; background: #fff; padding: 0; }
   .pdf { display: none; }
   a { text-decoration: none; }
   header { margin-bottom: 10pt; }
-  h1 { font-size: 21pt; }
-  .reach { font-size: 9.5pt; justify-content: flex-end; }
-  .role { gap: 20pt; padding: 7pt 0; break-inside: avoid; }
-  h2 { font-size: 12pt; } .line { font-size: 10pt; margin-top: 2pt; } .when { font-size: 8.5pt; }
+  h1 { font-size: 18pt; letter-spacing: -.01em; }
+  .reach { font-size: 9pt; font-weight: 400; justify-content: flex-end; }
+  .role { gap: 20pt; padding: 9pt 0; break-inside: avoid; }
+  h2 { font-size: 10.5pt; font-weight: 700; letter-spacing: 0; } h2 .org { font-weight: 400; } .line { font-size: 9.5pt; margin-top: 2pt; } .when { font-size: 8.5pt; }
   ul { font-size: 9pt; gap: 2.5pt; color: #16130fd0; }
   .other { padding: 8pt 0; gap: 7pt 20pt; break-inside: avoid; }
   .education { padding-top: 8pt; gap: 6pt; break-inside: avoid; }
-  .other h2, .education h2 { font-size: 10.5pt; } .other .line { font-size: 9.5pt; } .label { font-size: 8.5pt; }
+  .other h2, .education h2 { font-size: 9.5pt; } .other .line { font-size: 9pt; } .label { font-size: 8.5pt; }
 }
