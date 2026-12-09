@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, writeFile, rm, access } from 'node:fs/promises';
 import path from 'node:path';
 import { textFiles } from '../wiki/text.mjs';
 import { feedFiles } from '../slack/text.mjs';
+import { cvPage, cvText } from '../cv/page.mjs';
 
 const page = await readFile('wiki/index.html', 'utf8');
 // Every local file the page names: scripts and stylesheets beside it. `data.js` is the published data.
@@ -36,5 +37,11 @@ await cp('slack/files', 'dist/too-much-ai/files', { recursive: true }).catch(e =
 // The same feed for AI assistants (slack/text.mjs), and a pointer to it from llms.txt.
 const feedData = JSON.parse((await readFile(feed, 'utf8')).replace(/^window\.FEED = /, '').replace(/;\s*$/, ''));
 for (const [name, content] of feedFiles(feedData)) await writeFile(`dist/${name}`, content);
-await writeFile('dist/llms.txt', text.files.get('llms.txt').replace(/\n## Topics\n/, `\n## Also on the site\n\n- [#too-much-ai](https://alejoacelas.com/too-much-ai.txt): Alejo's posts in a Slack channel where a group swaps AI tips, updated daily. Also as JSON at https://alejoacelas.com/too-much-ai/feed.json and Atom at https://alejoacelas.com/too-much-ai/feed.xml.\n\n## Topics\n`));
-console.log(`dist/: index.html, ${local.join(', ')}, public/, too-much-ai/ and ${text.files.size} text files`);
+// The CV (/cv): a page, plain text and a PDF, from the copy of the Google Doc that `node cv/pull.mjs` wrote.
+const cv = JSON.parse(await readFile('cv/cv.json', 'utf8'));
+await mkdir('dist/cv', { recursive: true });
+await writeFile('dist/cv/index.html', cvPage(cv));
+await writeFile('dist/cv.txt', cvText(cv));
+for (const f of ['cv.css', 'alejo-acelas-cv.pdf']) await cp(`cv/${f}`, `dist/cv/${f}`);
+await writeFile('dist/llms.txt', text.files.get('llms.txt').replace(/\n## Topics\n/, `\n## Also on the site\n\n- [Curriculum vitae](https://alejoacelas.com/cv.txt): Alejo's roles, with what he did in each.\n- [#too-much-ai](https://alejoacelas.com/too-much-ai.txt): Alejo's posts in a Slack channel where a group swaps AI tips, updated daily. Also as JSON at https://alejoacelas.com/too-much-ai/feed.json and Atom at https://alejoacelas.com/too-much-ai/feed.xml.\n\n## Topics\n`));
+console.log(`dist/: index.html, ${local.join(', ')}, public/, too-much-ai/, cv/ and ${text.files.size} text files`);

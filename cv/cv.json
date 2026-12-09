@@ -1,0 +1,99 @@
+{
+  "roles": [
+    {
+      "title": "AI uplift consultant",
+      "org": "Various organizations",
+      "when": "Jun 2026–present",
+      "line": "Discovering AI practices that can deliver lasting value to EA orgs",
+      "points": [
+        "Coached 20+ founders and staff from the AIM community",
+        "Identified automation opportunities at ImpactOps that could save 100+ hours a week of staff time",
+        "Contracted for two months at 80,000 Hours on AI uplift projects",
+        "Running an AI tips Slack channel with 250 members from 50+ EA & AIS orgs",
+        "Hosting fortnightly calls for AI uplift staff at EA orgs"
+      ]
+    },
+    {
+      "title": "Co-founder",
+      "org": "Cliver",
+      "when": "Sep 2025–Jun 2026",
+      "line": "Designed standards and AI tools to block DNA orders from bad actors",
+      "points": [
+        "Contributed to EBRC's guidebook on best practices for nucleic acid synthesis screening",
+        "Led a study with CLTR evaluating AI tools for customer screening of DNA synthesis orders",
+        "Developed and open-sourced a minimal tool for screening customers of DNA orders"
+      ]
+    },
+    {
+      "title": "Head teacher",
+      "org": "ML4Good",
+      "when": "Feb–Aug 2025",
+      "line": "Served as role model for young talented people in AI Safety",
+      "points": [
+        "Recruited and managed six people to run teaching and operations for two 10-day camps",
+        "Created new content, including a session on vibecoding that was the second-highest rated at one of our camps",
+        "Hand-recruited a few of the participants teaching staff rated as most promising"
+      ]
+    },
+    {
+      "title": "AI policy officer",
+      "org": "ORCG",
+      "when": "May–Oct 2024",
+      "line": "Contributed to the EU AI Act's Code of Practice, among other things",
+      "points": [
+        "Drafted recommendations on AI model evaluation and risk mitigation, some of which closely resembled the final text in the EU AI Act's Code of Practice",
+        "Published recommendations for allocating a €7 billion European compute program",
+        "Investigated the likelihood of large-scale pandemics created by non-state actors"
+      ]
+    },
+    {
+      "title": "Co-founder & mentor",
+      "org": "Effective Altruism Uniandes",
+      "when": "Jun 2021–present",
+      "line": "Drew a few people to devote their careers to EA",
+      "points": [
+        "Ran regular introductory fellowships and career one-on-ones",
+        "Acted as manager for the founder of the AI Safety Colombia community"
+      ]
+    }
+  ],
+  "other": [
+    {
+      "title": "Writing contractor",
+      "org": "80,000 Hours",
+      "when": "Aug 2025–Jan 2026",
+      "line": "Drafted and fact-checked footnotes for Benjamin Todd's new book",
+      "points": []
+    },
+    {
+      "title": "Program consultant",
+      "org": "LEEP",
+      "when": "May–Sep 2025",
+      "line": "Gathered information on paint manufacturers in Colombia",
+      "points": []
+    },
+    {
+      "title": "Data analyst",
+      "org": "Sumz",
+      "when": "Nov 2024–Mar 2025",
+      "line": "Developed a data analysis bot for executives at Colombia's largest hard-discount retailer",
+      "points": []
+    },
+    {
+      "title": "Communications contractor",
+      "org": "FAR AI",
+      "when": "May–Jun 2025",
+      "line": "Created social media from AI Safety content",
+      "points": []
+    }
+  ],
+  "education": [
+    {
+      "title": "B.S. Economics, Cum Laude",
+      "org": "Universidad de Los Andes, Colombia",
+      "when": "Aug 2020–Nov 2023",
+      "line": "",
+      "points": []
+    }
+  ]
+}

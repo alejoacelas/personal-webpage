@@ -24,6 +24,9 @@ sites and things he said on calls.
   `slack/feed.publish.js` from a private copy of the channel and the same sharing marks.
   Other people's replies are only counted; the page draws them as blurred placeholder
   letters, and the build writes nothing if anyone else's name or words remain.
+- `cv/` is a third page, alejoacelas.com/cv: Alejo's CV, with a PDF to download. Its text
+  lives in a Google Doc; `node cv/pull.mjs` copies it into `cv/cv.json` and prints
+  `cv/alejo-acelas-cv.pdf`, and both are committed.
 - `api/rank.mjs` re-sorts search results by how well each answers the visitor's
   question, and `api/search.mjs` returns search results as plain text. The page keeps
   its own word-matching order when the endpoints are absent.
