@@ -1,6 +1,7 @@
 // Copies the CV from its Google Doc into cv/cv.json and prints it as cv/alejo-acelas-cv.pdf.
 // The Doc is the source: edit it there, run `node cv/pull.mjs`, then commit both files.
 // A role is a line "Title — Organisation (dates)"; the next line is its one-line description and the lines after it its points.
+// Links in the Doc are kept in descriptions and points, written as [words](address).
 // Roles after a line "Other" are listed without points. Lines after "Education" are degrees: "Degree — University, Country (dates)".
 import { execFileSync } from 'node:child_process';
 import { writeFile, mkdtemp, cp } from 'node:fs/promises';
@@ -9,7 +10,14 @@ import path from 'node:path';
 import { cvPage } from './page.mjs';
 
 const DOC = '1EFC7WBrTLzJMMDOH3GN-Yn9csh633oIIK7AR1Q5xDTM';
-const text = execFileSync('gog', ['docs', 'cat', DOC, '-a', 'alejoacelas@gmail.com'], { encoding: 'utf8' });
+// Read the Doc with its links: each linked run becomes [words](address) in the line it belongs to.
+const raw = JSON.parse(execFileSync('gog', ['docs', 'cat', DOC, '--raw', '-a', 'alejoacelas@gmail.com'], { encoding: 'utf8', maxBuffer: 1 << 26 }));
+const body = (raw.tabs?.[0]?.documentTab ?? raw).body.content;
+const text = body.filter(e => e.paragraph).map(e => e.paragraph.elements.map(x => {
+  const t = x.textRun?.content ?? '', url = x.textRun?.textStyle?.link?.url;
+  return url && t.trim() ? t.replace(/^(\s*)(.*?)(\s*)$/s, (_, a, b, c) => `${a}[${b}](${url})${c}`) : t;
+}).join('')).join('');
+const plain = s => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 const cv = { roles: [], other: [], education: [] };
 let list = cv.roles, role = null;
 for (const raw of text.split('\n')) {
@@ -17,7 +25,7 @@ for (const raw of text.split('\n')) {
   if (!line) continue;
   if (/^other:?$/i.test(line)) { list = cv.other; role = null; continue; }
   if (/^education:?$/i.test(line)) { list = cv.education; role = null; continue; }
-  const m = line.match(/^(.+?)\s+[—–|-]\s+(.+?)\s*\(([^()]+)\)$/);
+  const m = plain(line).match(/^(.+?)\s+[—–|-]\s+(.+?)\s*\(([^()]+)\)$/);   // titles carry no links
   if (m) { role = { title: m[1], org: m[2], when: m[3], line: '', points: [] }; list.push(role); continue; }
   if (!role) throw new Error(`This line comes before any role: "${line}"`);
   if (!role.line) role.line = line; else role.points.push(line);

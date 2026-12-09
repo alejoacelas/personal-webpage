@@ -1,10 +1,12 @@
 // The CV page (/cv) and its plain-text copy, made from cv/cv.json. `node cv/pull.mjs` writes that file from the Google Doc.
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Text with the Doc's links, kept as [words](address) in cv.json.
+const rich = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
 const title = r => `<h2>${esc(r.title)} <span class="org">· ${esc(r.org)}</span></h2>`;
-const left = r => `<div><div class="top">${title(r)}<span class="when">${esc(r.when)}</span></div>${r.line ? `<p class="line">${esc(r.line)}</p>` : ''}</div>`;
+const left = r => `<div><div class="top">${title(r)}<span class="when">${esc(r.when)}</span></div>${r.line ? `<p class="line">${rich(r.line)}</p>` : ''}</div>`;
 
 export function cvPage(cv) {
-  const roles = cv.roles.map(r => `<section class="role">${left(r)}<ul>${r.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>`).join('\n');
+  const roles = cv.roles.map(r => `<section class="role">${left(r)}<ul>${r.points.map(p => `<li>${rich(p)}</li>`).join('')}</ul></section>`).join('\n');
   const education = cv.education.length ? `<section class="education"><p class="label">Education</p>${cv.education.map(left).join('')}</section>` : '';
   const other = cv.other.length ? `<section class="other"><p class="label">Other</p>${cv.other.map(left).join('')}</section>` : '';
   return `<!doctype html>
