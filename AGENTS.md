@@ -7,10 +7,10 @@ The site is the page in `wiki/`, and `main` is what is live.
 
 ## Weekly run
 
-Every Monday at 08:30 a scheduled Claude session on the main Mac collects Alejo's new
-Slack posts, sent documents and calls, decides what can be public, and deploys by
-committing `wiki/data.publish.js` to `main`. Once a month it puts a review page on
-his docket showing what it held back and what went out.
+Every Monday at 17:30 London time the agent server runs Codex with GPT-6.2 Sol.
+The main Mac stages Slack and Vercel inputs on Sundays and Mondays and syncs review
+answers hourly. The server checks shared links and project updates, groups related
+outputs, and publishes checked data to main. A daily watch reports failures.
 
 The run's brief, the sharing criteria, the annotation briefs and the private sample
 are in the private desk folder
