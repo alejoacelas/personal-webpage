@@ -265,8 +265,9 @@ function searchPage(q) {
 // The source, drawn to look like where it lives.
 function projectView(w) {
   const { resources, paragraphs, takeaways = [], generated } = w.project;
-  const label = takeaways.length ? 'What I took from the call' : '';
-  const credit = generated ? (label ? 'AI-generated summary of my notes' : 'AI-generated from my work') : '';
+  const label = takeaways.length ? 'Alejo’s takeaways' : '';
+  const context = w.project.conversationWith ? 'From a conversation with ' + w.project.conversationWith : 'From a private conversation';
+  const credit = generated ? (label ? context + ' · AI-generated summary of Alejo’s notes' : 'AI-generated from my work') : '';
   const note = label || credit ? `<div class="project-credit">${label ? `<h2>${label}</h2>` : ''}${credit ? `<small>${credit}</small>` : ''}</div>` : '';
   const bullets = takeaways.length ? `<ul>${takeaways.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
   const links = resources.map(({ label, url }) =>

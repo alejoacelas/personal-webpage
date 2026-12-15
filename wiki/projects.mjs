@@ -17,7 +17,14 @@ export function projectOf(record) {
   const { takeaways = [], generated = false } = record.project;
   if (!Array.isArray(takeaways) || takeaways.some(p => typeof p !== 'string' || !p.trim()) ||
       typeof generated !== 'boolean') throw Error(record.id + ': invalid attribution or takeaways');
-  return { resources: links, paragraphs, takeaways, generated };
+  const { conversationWith } = record.project;
+  if (conversationWith !== undefined &&
+      (!takeaways.length || typeof conversationWith !== 'string' || !conversationWith.trim() ||
+       !record.attributionApproval?.trim() || !record.keep_names?.includes(conversationWith)))
+    throw Error(record.id + ': named context needs explicit attribution approval');
+  if (takeaways.length && (!generated || takeaways.some(t => /\b(?:I|me|my|mine|we|us|our|ours)\b/i.test(t))))
+    throw Error(record.id + ': label generated takeaways and use neutral phrasing');
+  return { resources: links, paragraphs, takeaways, generated, ...(conversationWith ? {conversationWith} : {}) };
 }
 
 export function mergeCrossposts(works, share) {
