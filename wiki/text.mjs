@@ -108,6 +108,19 @@ alejoacelas@gmail.com · https://www.linkedin.com/in/alejoacelas/ · https://cal
     if (target) files.set(`works/${from.slice(2)}.txt`, work(target) + '\n');
   }
   for (const w of works) { files.set(`works/${slugs.get(w.id)}.txt`, work(w) + '\n'); files.set(`works/${w.id}.txt`, work(w) + '\n'); }
+  // These public URLs appeared in the index before the project titles changed.
+  for (const [id, slug] of Object.entries({
+    w1ad13d7430: 'built-my-new-personal-website-in-about-three-hours',
+    w3af39e0b99: 'prompts-map-your-work-week-and-what-claude-may-do-here',
+    w5041946f6f: 'long-realistic-ai-video-is-still-a-craft',
+    w7cd476ff9e: 'prompt-test-what-your-writing-rules-change-in-ai-drafts',
+    w96b55c7e9d: 'a-site-mapping-what-each-claude-product-can-do',
+    wafb79b40cd: 'a-slack-command-line-tool-your-agent-can-drive',
+    wcd87671e96: 'an-ai-enablement-lead-role-worth-applying-for-2',
+  })) {
+    const text = files.get(`works/${id}.txt`), name = `works/${slug}.txt`;
+    if (text && !files.has(name)) files.set(name, text);
+  }
   files.set('llms-full.txt', `# Alejo Acelas: everything on alejoacelas.com as text\n\n${intro}\n\nIndex and topic files: ${base}/llms.txt\n\n---\n\n${works.map(w => work(w, '##')).join('\n\n---\n\n')}\n`);
 
   // Ordinary HTML for the home page, out of sight of someone using the map but there for anything that reads the markup.
