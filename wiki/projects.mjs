@@ -14,7 +14,10 @@ export function projectOf(record) {
     seen.add(target.href);
     return { label, url: target.href };
   });
-  return { resources: links, paragraphs };
+  const { takeaways = [], generated = false } = record.project;
+  if (!Array.isArray(takeaways) || takeaways.some(p => typeof p !== 'string' || !p.trim()) ||
+      typeof generated !== 'boolean') throw Error(record.id + ': invalid attribution or takeaways');
+  return { resources: links, paragraphs, takeaways, generated };
 }
 
 export function mergeCrossposts(works, share) {

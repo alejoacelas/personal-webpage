@@ -39,7 +39,8 @@ export function workSlugs(works) {
 // The whole published text of one work, as plain text.
 export function bodyText(w) {
   const p = w.project;
-  return [p?.resources.map(r => r.label + ' — ' + r.url).join('\n'), ...(p?.paragraphs || []), originalText(w)].filter(Boolean).join('\n\n');
+  const notes = p?.takeaways?.length ? ['What I took from the call', ...p.takeaways.map(t => '- ' + t)].join('\n') : '';
+  return [p?.generated ? 'AI-generated from my work.' : '', notes, p?.resources.map(r => r.label + ' — ' + r.url).join('\n'), ...(p?.paragraphs || []), originalText(w)].filter(Boolean).join('\n\n');
 }
 function originalText(w) {
   if (w.kind === 'post') return [w.slack.replyingTo ? `(Replying in a thread. ${w.slack.replyingTo})` : '', ...w.slack.messages.map(m => toText(m.html)), w.slack.startsThread && w.slack.replies ? `(${w.slack.replies} ${w.slack.replies === 1 ? 'reply' : 'replies'} in the thread, not shown.)` : ''].filter(Boolean).join('\n\n');

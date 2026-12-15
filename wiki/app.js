@@ -264,13 +264,17 @@ function searchPage(q) {
 
 // The source, drawn to look like where it lives.
 function projectView(w) {
-  const { resources, paragraphs } = w.project;
+  const { resources, paragraphs, takeaways = [], generated } = w.project;
+  const label = takeaways.length ? 'What I took from the call' : '';
+  const credit = generated ? (label ? 'AI-generated summary of my notes' : 'AI-generated from my work') : '';
+  const note = label || credit ? `<div class="project-credit">${label ? `<h2>${label}</h2>` : ''}${credit ? `<small>${credit}</small>` : ''}</div>` : '';
+  const bullets = takeaways.length ? `<ul>${takeaways.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
   const links = resources.map(({ label, url }) =>
     `<a href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(label)}</strong><span>${esc(new URL(url).hostname.replace(/^www\./, ''))} ↗</span></a>`).join('');
   const intro = paragraphs.map(p => `<p>${esc(p)}</p>`).join('');
   const content = w.sub === 'project' ? w.doc.html : '';
   return (links ? `<nav class="project-links" aria-label="Project resources">${links}</nav>` : '') +
-    (intro || content ? `<article class="project-copy">${intro}${content}</article>` : '') +
+    note + (intro || content || bullets ? `<article class="project-copy">${bullets}${intro}${content}</article>` : '') +
     (w.sub === 'project' ? '' : `<details class="project-source"><summary>${w.kind === 'post' ? 'Original Slack post' : 'Original document'}</summary>${viewer(w)}</details>`);
 }
 

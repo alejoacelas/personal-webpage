@@ -358,3 +358,8 @@ figure { margin: 22px 0 0; }
 .project-copy { margin: 24px 0; font: 18px/1.58 var(--serif); overflow-wrap: anywhere; }
 .project-copy p { margin: 0 0 1em; }
 .project-source summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 10px 0; }
+.project-credit { margin-top: 22px; }
+.project-credit small { font: 13px/1.4 var(--sans); color: var(--mute); }
+.project-credit + .project-copy { margin-top: 10px; }
+.project-copy ul { padding-left: 1.2em; }
+.project-copy li { margin-bottom: .65em; }
