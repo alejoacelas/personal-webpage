@@ -14,17 +14,11 @@ export function projectOf(record) {
     seen.add(target.href);
     return { label, url: target.href };
   });
-  const { takeaways = [], generated = false } = record.project;
-  if (!Array.isArray(takeaways) || takeaways.some(p => typeof p !== 'string' || !p.trim()) ||
-      typeof generated !== 'boolean') throw Error(record.id + ': invalid attribution or takeaways');
-  const { conversationWith } = record.project;
-  if (conversationWith !== undefined &&
-      (!takeaways.length || typeof conversationWith !== 'string' || !conversationWith.trim() ||
-       !record.attributionApproval?.trim() || !record.keep_names?.includes(conversationWith)))
-    throw Error(record.id + ': named context needs explicit attribution approval');
-  if (takeaways.length && (!generated || takeaways.some(t => /\b(?:I|me|my|mine|we|us|our|ours)\b/i.test(t))))
-    throw Error(record.id + ': label generated takeaways and use neutral phrasing');
-  return { resources: links, paragraphs, takeaways, generated, ...(conversationWith ? {conversationWith} : {}) };
+  if ('takeaways' in record.project || 'conversationWith' in record.project)
+    throw Error(record.id + ': use the original post or a verbatim call quote');
+  const { generated = false } = record.project;
+  if (typeof generated !== 'boolean') throw Error(record.id + ': invalid AI attribution');
+  return { resources: links, paragraphs, generated };
 }
 
 export function mergeCrossposts(works, share) {

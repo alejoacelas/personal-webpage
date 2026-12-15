@@ -140,7 +140,7 @@ for (const raw of items) {
   const project = projectOf(share.get(i.id));
   if (project) {
     w.project = project;
-    w.text = [project.conversationWith, ...project.takeaways, ...project.resources.map(r => r.label + ' ' + r.url), ...project.paragraphs, w.text].join(' ');
+    w.text = [...project.resources.map(r => r.label + ' ' + r.url), ...project.paragraphs, w.text].join(' ');
     if (i.id.startsWith('project-')) {
       w.sub = 'project';
       w.doc.html = md(i.body);

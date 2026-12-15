@@ -139,7 +139,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === 'p
     console.log('='.repeat(90) + `\nWORK ${id}`);
     if (!w) { console.log('not in the publish build (left out, held, or unmarked)'); continue; }
     const lines = [`kind: ${w.kind} · date shown: ${w.date}${w.edited ? ' · edited' : ''}`, `title: ${w.title}`, `gloss: ${w.gloss}`, `pull: ${w.pull}`];
-    if (w.project) lines.push(...w.project.resources.map(r => r.label + ' ' + r.url), ...w.project.paragraphs, w.project.conversationWith || '', ...(w.project.takeaways || []), w.project.generated ? 'AI-generated' : '');
+    if (w.project) lines.push(...w.project.resources.map(r => r.label + ' ' + r.url), ...w.project.paragraphs, w.project.generated ? 'AI-generated' : '');
     if (w.url) lines.push(`link: ${w.url}`);
     if (w.mentions?.length) lines.push(`mention tags: ${w.mentions.join(', ')}`);
     for (const l of w.links || []) if (l.why) lines.push(`link note: ${l.why}`);

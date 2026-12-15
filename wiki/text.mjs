@@ -39,10 +39,7 @@ export function workSlugs(works) {
 // The whole published text of one work, as plain text.
 export function bodyText(w) {
   const p = w.project;
-  const notes = p?.takeaways?.length ? ['Alejo’s takeaways',
-    p.conversationWith ? 'From a conversation with ' + p.conversationWith : 'From a private conversation',
-    'AI-generated summary of Alejo’s notes', ...p.takeaways.map(t => '- ' + t)].join('\n') : '';
-  return [notes || (p?.generated ? 'AI-generated from my work.' : ''), p?.resources.map(r => r.label + ' — ' + r.url).join('\n'), ...(p?.paragraphs || []), notes && w.slack ? 'Original Slack post' : '', originalText(w)].filter(Boolean).join('\n\n');
+  return [p?.generated ? 'AI-generated from my work.' : '', p?.resources.map(r => r.label + ' — ' + r.url).join('\n'), ...(p?.paragraphs || []), originalText(w)].filter(Boolean).join('\n\n');
 }
 function originalText(w) {
   if (w.kind === 'post') return [w.slack.replyingTo ? `(Replying in a thread. ${w.slack.replyingTo})` : '', ...w.slack.messages.map(m => toText(m.html)), w.slack.startsThread && w.slack.replies ? `(${w.slack.replies} ${w.slack.replies === 1 ? 'reply' : 'replies'} in the thread, not shown.)` : ''].filter(Boolean).join('\n\n');

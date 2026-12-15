@@ -20,15 +20,8 @@ test('a crosspost keeps incoming links without copying the other post', () => {
   assert.equal(works[1].links[0].to, 'a');
   assert.throws(() => mergeCrossposts(works, new Map([['c', {mergeInto: 'missing'}]])));
 });
-test('call summaries are anonymous unless the exact credit is approved', () => {
-  const project = {generated:true, takeaways:['Start with access.']};
-  const text = bodyText({project: projectOf({project})});
-  assert.match(text, /From a private conversation\nAI-generated summary of Alejo’s notes\n- Start with access/);
-  assert.throws(() => projectOf({project: {...project, takeaways:['I would start with access.']}}));
-  assert.throws(() => projectOf({project: {...project, generated:false}}));
-  project.conversationWith = 'A. Example';
-  assert.throws(() => projectOf({project}));
-  const named = projectOf({project, attributionApproval:'approved for a wide audience', keep_names:['A. Example']});
-  assert.match(bodyText({project:named}), /From a conversation with A. Example/);
-  assert.doesNotMatch(JSON.stringify(named), /wide audience/);
+test('reject generated call notes while keeping project attribution', () => {
+  assert.throws(() => projectOf({project:{takeaways:['A generated conclusion.']}}), /original post/);
+  assert.throws(() => projectOf({project:{conversationWith:'Guest'}}), /original post/);
+  assert.match(bodyText({project:projectOf({project:{generated:true}})}), /AI-generated/);
 });
