@@ -1,0 +1,297 @@
+{
+  "from": "2026-11-03",
+  "through": "2026-12-14",
+  "links": [
+    {
+      "url": "https://ai-coaching-tips.vercel.app/",
+      "title": "What I recommended in 14 AI coaching calls",
+      "description": "63 tips alongside the moments in coaching calls that prompted them.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-11-30",
+        "2026-12-09",
+        "2026-12-14"
+      ],
+      "days": 3,
+      "conversations": 4
+    },
+    {
+      "url": "https://alejoacelas.com/#/w/wa0c4ae6b70",
+      "title": "What stops you getting more from AI?",
+      "description": "A poll about what gets in the way at work, from finding ideas to knowing how to try them.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-11-04"
+      ],
+      "days": 1,
+      "conversations": 4
+    },
+    {
+      "url": "https://claudeblattman.com/",
+      "title": "Claude Blattman’s AI guides",
+      "description": "Short setup guides for professionals who don’t code.",
+      "topic": "Guides and examples",
+      "dates": [
+        "2026-11-18",
+        "2026-11-27"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://docs.google.com/document/d/11HhdyUUQOHuNK6ka3zMQVlS0kIhUMz4qN0rBsQWfbh4/edit",
+      "title": "My original coaching intake form",
+      "description": "The questions I used to send before most of my one-to-one calls.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-12-09"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://docs.google.com/document/d/17Hx5Ms8Nnum_uOFhJ9aKb91ethYKBewvX5Wu47aVs9w/edit",
+      "title": "18 examples of evaluating projects and grants",
+      "description": "Examples of people revisiting a grant, checking an estimate or evaluating a programme.",
+      "topic": "Research and decisions",
+      "dates": [
+        "2026-11-27"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://docs.google.com/document/d/17Vg-dLbKHdVFJxWvwBB61Ja2x2uzrQpzoXaCvCv5bZw/edit?tab=t.0#heading=h.t73v2cabhv8o",
+      "title": "How I built the map on this site",
+      "description": "A condensed transcript of the three hours it took to turn a list of links into a map.",
+      "topic": "Guides and examples",
+      "dates": [
+        "2026-11-22",
+        "2026-11-24"
+      ],
+      "days": 2,
+      "conversations": 3
+    },
+    {
+      "url": "https://docs.google.com/document/d/1AX37a4es2y_BWJ2O4b90bHSFpjqGGtXItQQ1LRCKuIE/edit",
+      "title": "What can Claude read or change at work?",
+      "description": "A prompt to compare what your assistant can access, what policy permits and what it has actually done.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-12-02"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://docs.google.com/document/d/1GN8DqNAv5WiIxTt92NgOuukvD0ShtjQYtmULdQqh_Z0/edit",
+      "title": "How I built slk",
+      "description": "The prompts and decisions behind a command-line tool for working across Slack workspaces.",
+      "topic": "Tools for agents",
+      "dates": [
+        "2026-12-01",
+        "2026-12-04"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://docs.google.com/document/d/1MAXqv3MtS2wRiYZXLIVLVXcRTvZiTgKh52UHlDO86Uw/edit",
+      "title": "What I’d ask before an AI coaching call",
+      "description": "A newer intake form that starts with the person’s priorities.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-27",
+        "2026-12-09"
+      ],
+      "days": 4,
+      "conversations": 8
+    },
+    {
+      "url": "https://docs.google.com/document/d/1wCMrHQzX4lsJNUppVN05KmXRyKrRrBmT18bxXQ4kNZU/edit",
+      "title": "Pick five AI chats that show how you work",
+      "description": "A prompt to pick five examples from three months of chats for you to review before sharing.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-11-23",
+        "2026-11-24"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://forum.effectivealtruism.org/posts/76dqaNgDxcFNsaFxD/ai-uplift-as-a-service-helping-nonprofits-have-a-slightly",
+      "title": "AI Uplift as a Service",
+      "description": "How hands-on help can get nonprofit teams using AI in their everyday work.",
+      "topic": "AI coaching",
+      "dates": [
+        "2026-11-29",
+        "2026-12-03"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://forum.effectivealtruism.org/posts/SS9ZMh2WtGvj2JAtZ/claudifying-program-operations-at-hip",
+      "title": "Claudifying program operations at HIP",
+      "description": "A week-by-week account of automating programme operations at HIP.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-11-09",
+        "2026-11-20",
+        "2026-11-25",
+        "2026-12-04"
+      ],
+      "days": 4,
+      "conversations": 4
+    },
+    {
+      "url": "https://github.com/The-Metascience-Observatory/forensic-metascience-ai-toolkit",
+      "title": "Forensic metascience toolkit",
+      "description": "Tools for checking scientific papers with AI.",
+      "topic": "Research and decisions",
+      "dates": [
+        "2026-11-20",
+        "2026-11-25"
+      ],
+      "days": 2,
+      "conversations": 1
+    },
+    {
+      "url": "https://github.com/alejoacelas/ai-task-map-template",
+      "title": "AI task map template",
+      "description": "Prompts for listing repeated tasks and picking a first automation.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-11-27",
+        "2026-12-03"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://github.com/alejoacelas/ask-their-claude",
+      "title": "Ask Their Claude",
+      "description": "Ask a colleague’s assistant to gather evidence from their records and give them a report to check before sending.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-11-11",
+        "2026-11-25",
+        "2026-11-27",
+        "2026-12-03",
+        "2026-12-09",
+        "2026-12-10"
+      ],
+      "days": 6,
+      "conversations": 6
+    },
+    {
+      "url": "https://github.com/alejoacelas/team-agent-server",
+      "title": "Team agent server",
+      "description": "How to give teammates their own workspace on a shared server.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-11-27",
+        "2026-12-10"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://github.com/alejoacelas/work-week",
+      "title": "Work Week",
+      "description": "A page that reconstructs the last seven days of work, task by task.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-12-04",
+        "2026-12-10",
+        "2026-12-14"
+      ],
+      "days": 3,
+      "conversations": 3
+    },
+    {
+      "url": "https://jobs.ashbyhq.com/securebio/4d459c76-443d-4f2e-910c-640bf5514828",
+      "title": "AI Enablement Lead at SecureBio",
+      "description": "A role helping SecureBio staff use AI, based in Cambridge or remote.",
+      "topic": "Working with a team",
+      "dates": [
+        "2026-12-07"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://modelcontextprotocol.io/extensions/apps/overview",
+      "title": "MCP Apps",
+      "description": "How to show an interactive interface inside a chat.",
+      "topic": "Tools for agents",
+      "dates": [
+        "2026-11-25",
+        "2026-11-26"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://modelcontextprotocol.io/extensions/skills/overview",
+      "title": "MCP Skills",
+      "description": "How to package instructions an assistant can reuse.",
+      "topic": "Tools for agents",
+      "dates": [
+        "2026-11-25",
+        "2026-11-26"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://visa-paths.vercel.app/site/",
+      "title": "Comparing 44 US visa paths",
+      "description": "A guide to comparing US visa routes, with evidence for each decision.",
+      "topic": "Research and decisions",
+      "dates": [
+        "2026-12-07"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://wow.pjh.is/",
+      "title": "AI Wow",
+      "description": "Peter Hartree’s collection of practical AI tips and experiments.",
+      "topic": "Guides and examples",
+      "dates": [
+        "2026-11-16",
+        "2026-11-27"
+      ],
+      "days": 2,
+      "conversations": 2
+    },
+    {
+      "url": "https://www.jefftk.com/",
+      "title": "Jeff Kaufman’s blog",
+      "description": "Jeff Kaufman’s writing on work, family and technology.",
+      "topic": "Guides and examples",
+      "dates": [
+        "2026-12-07"
+      ],
+      "days": 1,
+      "conversations": 2
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=jNPvZhXmrvE",
+      "title": "Introduction to Agent Emacs",
+      "description": "A video introduction to Agent Emacs and managing several agents at once.",
+      "topic": "Tools for agents",
+      "dates": [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      "days": 2,
+      "conversations": 2
+    }
+  ]
+}

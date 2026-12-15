@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Links I keep sharing · Alejo Acelas</title>
+<meta name="description" content="The links Alejo Acelas has sent people most often lately, grouped by topic, with the days and conversations each one came up in.">
+<meta property="og:title" content="Links I keep sharing · Alejo Acelas">
+<meta property="og:description" content="The links I've sent people most often lately, grouped by topic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alejoacelas.com/links">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/links.txt" title="These links as plain text">
+<link rel="alternate" type="application/json" href="/links.json" title="These links as JSON">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #16130f; --soft: #49453e; --mute: #645f55; --rule: #d6d0c3; --paper: #fdfbf5; --accent: #2a5db0;
+  --sans: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --count: 132px;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 56px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); overflow-wrap: break-word; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+
+main { max-width: 900px; margin: auto; padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 48px) 56px; }
+.small { font: 12px/1.5 var(--mono); color: var(--mute); }
+
+.byline { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.byline::before { content: ""; width: 30px; height: 3px; background: var(--accent); }
+h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 700; letter-spacing: -.045em; line-height: 1.04; margin: 16px 0 14px; text-wrap: balance; }
+.lede { max-width: 58ch; font-size: clamp(16px, 1.65vw, 18px); color: var(--soft); text-wrap: pretty; }
+
+/* Jump list: one entry per topic */
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; min-height: 34px; }
+.topics a { display: flex; gap: 8px; align-items: baseline; padding: 5px 11px; border: 1px solid var(--rule); border-radius: 99px; font-weight: 500; font-size: 15px; text-decoration: none; }
+.topics a:hover { border-color: var(--accent); }
+.topics span { font: 12px var(--mono); color: var(--mute); }
+
+section { margin-top: 40px; }
+.head { position: sticky; top: 0; z-index: 1; display: flex; gap: 16px; align-items: baseline; justify-content: space-between;
+  padding: 10px 0 8px; background: var(--paper); border-bottom: 1.5px solid var(--ink); }
+h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; min-width: 0; }
+.head .small { white-space: nowrap; }
+
+.item { display: grid; grid-template-columns: minmax(0, 1fr) var(--count); gap: 4px 28px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 18px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25; text-wrap: balance; }
+h3 a { text-decoration: none; }
+h3 a:hover { text-decoration: underline; }
+.about { margin-top: 3px; color: var(--soft); text-wrap: pretty; }
+.when { margin-top: 6px; }
+.when b { font-weight: 400; color: var(--ink); }
+.count { grid-column: 2; grid-row: 1 / span 3; text-align: right; }
+.days { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.days small { font: 12px var(--mono); letter-spacing: 0; color: var(--mute); }
+.chats { margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+.note { margin-top: 40px; padding: 16px 0; border-top: 1.5px solid var(--ink); color: var(--soft); }
+footer { margin-top: 36px; display: grid; gap: 10px; max-width: 76ch; text-wrap: pretty; }
+footer a { color: var(--ink); }
+
+@media (max-width: 620px) {
+  .item { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+  .count { grid-column: 1; grid-row: auto; display: flex; gap: 12px; align-items: baseline; text-align: left; margin-top: 6px; }
+  .days { font-size: 19px; }
+  .chats { margin-top: 0; }
+  h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="byline small"><a href="/">Alejo Acelas</a> <span aria-hidden="true">/</span> <span id="range">Links</span></div>
+  <h1>Links I keep sharing</h1>
+  <p class="lede">These are the links from my site that I shared on at least two days or in at least two conversations over six weeks.</p>
+  <nav class="topics" id="topics" aria-label="Topics"></nav>
+</header>
+
+<div id="list" aria-live="polite"><p class="note" id="status">Loading the links…</p></div>
+<noscript><p class="note">This page needs JavaScript. The same links are in <a href="/links.txt">plain text</a>.</p></noscript>
+
+<footer class="small">
+  <p>A day counts once, however many times I sent the link that day. Each chat, email thread or Slack channel counts as one conversation. Dates are in UTC. My records may miss some shares. Inside a topic, links are ordered by days, then conversations, then the most recent share.</p>
+  <p>For agents, <a href="/links.txt">/links.txt</a> has this page as plain text, and <a href="/links.json">/links.json</a> has the data.</p>
+</footer>
+</main>
+
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, parent, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const month = s => MONTHS[Number(s.slice(5, 7)) - 1];
+  const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const whole = n => Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+
+  // "2026-11-06", "2026-11-12", "2026-12-03" becomes "Nov 6, 12 · Dec 3". Years appear only when the dates span more than one.
+  const compact = days => {
+    const years = new Set(days.map(d => d.slice(0, 4))).size > 1;
+    const groups = new Map();
+    for (const d of days) {
+      const key = d.slice(0, 7);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(Number(d.slice(8)));
+    }
+    return [...groups].map(([key, list]) => month(key) + ' ' + list.join(', ') + (years ? ', ' + key.slice(0, 4) : '')).join(' · ');
+  };
+  const range = (from, through) => {
+    const a = month(from) + ' ' + Number(from.slice(8)), b = month(through) + ' ' + Number(through.slice(8));
+    const sameYear = from.slice(0, 4) === through.slice(0, 4);
+    return a + (sameYear ? '' : ', ' + from.slice(0, 4)) + ' – ' + b + ', ' + through.slice(0, 4);
+  };
+  const site = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  const safe = url => { try { return /^https?:$/.test(new URL(url).protocol); } catch { return false; } };
+
+  const status = $('status'), list = $('list');
+  let data;
+  try {
+    const response = await fetch('/links.json', { headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error('links.json answered ' + response.status);
+    data = await response.json();
+  } catch (error) {
+    status.textContent = 'The links could not be loaded. ';
+    const a = el('a', status, 'Read them as plain text');
+    a.href = '/links.txt';
+    status.append('.');
+    throw error;
+  }
+
+  if (isDay(data.from) && isDay(data.through)) $('range').textContent = range(data.from, data.through);
+
+  const links = (Array.isArray(data.links) ? data.links : [])
+    .filter(l => l && typeof l.title === 'string' && l.title.trim() && safe(l.url))
+    .map(l => {
+      const dates = [...new Set((Array.isArray(l.dates) ? l.dates : []).filter(isDay))].sort();
+      return {
+        title: l.title.trim(), url: l.url,
+        description: typeof l.description === 'string' ? l.description.trim() : '',
+        topic: typeof l.topic === 'string' && l.topic.trim() ? l.topic.trim() : 'Other',
+        days: whole(l.days) || dates.length, conversations: whole(l.conversations), dates,
+        last: dates[dates.length - 1] || '',
+      };
+    });
+
+  if (!links.length) { status.textContent = 'No links to show for these weeks.'; return; }
+
+  const byTopic = new Map();
+  for (const l of links) {
+    if (!byTopic.has(l.topic)) byTopic.set(l.topic, []);
+    byTopic.get(l.topic).push(l);
+  }
+  const total = group => group.reduce((sum, l) => sum + l.days, 0);
+  const topics = [...byTopic].sort(([a, x], [b, y]) => (a === 'Other') - (b === 'Other') || total(y) - total(x) || a.localeCompare(b));
+
+  status.remove();
+  const nav = $('topics');
+  topics.forEach(([topic, group], i) => {
+    group.sort((a, b) => b.days - a.days || b.conversations - a.conversations || b.last.localeCompare(a.last) || a.title.localeCompare(b.title));
+    const id = 'topic-' + (i + 1);
+
+    if (topics.length > 1) {
+      const jump = el('a', nav, topic);
+      jump.href = '#' + id;
+      el('span', jump, String(group.length)).setAttribute('aria-label', count(group.length, 'link', 'links'));
+    }
+
+    const section = el('section', list);
+    section.id = id;
+    const head = el('div', section, null, 'head');
+    el('h2', head, topic);
+    el('span', head, count(group.length, 'link', 'links'), 'small');
+    const ul = el('ul', section);
+    for (const l of group) {
+      const item = el('li', ul, null, 'item');
+      const a = el('a', el('h3', item), l.title);
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      if (l.description) el('p', item, l.description, 'about');
+      const when = el('p', item, null, 'when small');
+      const host = site(l.url);
+      if (l.dates.length) el('b', when, compact(l.dates));
+      if (host) when.append((l.dates.length ? ' · ' : '') + host);
+      const numbers = el('div', item, null, 'count');
+      const days = el('div', numbers, String(l.days), 'days');
+      el('small', days, l.days === 1 ? ' day' : ' days');
+      if (l.conversations) el('div', numbers, count(l.conversations, 'conversation', 'conversations'), 'chats small');
+    }
+  });
+})();
+</script>
+</body>
+</html>

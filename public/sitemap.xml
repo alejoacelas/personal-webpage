@@ -9,4 +9,8 @@
     <loc>https://alejoacelas.com/cv</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://alejoacelas.com/links</loc>
+    <changefreq>weekly</changefreq>
+  </url>
 </urlset>

@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, writeFile, rm, access } from 'node:fs/promises';
 import path from 'node:path';
 import { textFiles } from '../wiki/text.mjs';
 import { feedFiles } from '../slack/text.mjs';
+import { buildLinks } from '../links/build.mjs';
 import { cvPage, cvText } from '../cv/page.mjs';
 
 const page = await readFile('wiki/index.html', 'utf8');
@@ -17,6 +18,7 @@ if (!(await readFile(data, 'utf8')).startsWith('window.DATA = ')) throw new Erro
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });          // favicon, robots.txt, sitemap.xml
+await buildLinks();
 await cp('wiki/index.html', 'dist/index.html');
 for (const f of local) await cp(f === 'data.js' ? data : `wiki/${f}`, `dist/${f}`);
 
@@ -43,5 +45,5 @@ await mkdir('dist/cv', { recursive: true });
 await writeFile('dist/cv/index.html', cvPage(cv));
 await writeFile('dist/cv.txt', cvText(cv));
 for (const f of ['cv.css', 'alejo-acelas-cv.pdf']) await cp(`cv/${f}`, `dist/cv/${f}`);
-await writeFile('dist/llms.txt', text.files.get('llms.txt').replace(/\n## Topics\n/, `\n## Also on the site\n\n- [Curriculum vitae](https://alejoacelas.com/cv.txt): Alejo's roles, with what he did in each.\n- [#too-much-ai](https://alejoacelas.com/too-much-ai.txt): Alejo's posts in a Slack channel where a group swaps AI tips, updated daily. Also as JSON at https://alejoacelas.com/too-much-ai/feed.json and Atom at https://alejoacelas.com/too-much-ai/feed.xml.\n\n## Topics\n`));
+await writeFile('dist/llms.txt', text.files.get('llms.txt').replace(/\n## Topics\n/, `\n## Also on the site\n\n- [Links Alejo keeps sharing](https://alejoacelas.com/links.txt) by topic, with dates and conversation counts. Also [JSON](https://alejoacelas.com/links.json).\n- [Curriculum vitae](https://alejoacelas.com/cv.txt): Alejo's roles, with what he did in each.\n- [#too-much-ai](https://alejoacelas.com/too-much-ai.txt): Alejo's posts in a Slack channel where a group swaps AI tips, updated daily. Also as JSON at https://alejoacelas.com/too-much-ai/feed.json and Atom at https://alejoacelas.com/too-much-ai/feed.xml.\n\n## Topics\n`));
 console.log(`dist/: index.html, ${local.join(', ')}, public/, too-much-ai/, cv/ and ${text.files.size} text files`);
