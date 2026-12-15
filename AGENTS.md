@@ -7,7 +7,7 @@ The site is the page in `wiki/`, and `main` is what is live.
 
 ## Weekly run
 
-Every Monday at 17:30 London time the agent server runs Codex with GPT-6.2 Sol.
+Every Monday at 17:30 London time the agent server runs Claude Fable 5.2.
 The main Mac stages Slack and Vercel inputs on Sundays and Mondays and syncs review
 answers hourly. The server checks shared links and project updates, groups related
 outputs, and publishes checked data to main. A daily watch reports failures.
