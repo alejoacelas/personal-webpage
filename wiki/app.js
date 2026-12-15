@@ -11,6 +11,7 @@ const KINDS = {
   site: ['site', 'sites'], said: ['call excerpt', 'call excerpts'], other: ['other link', 'other links'],
 };
 const SUB = {
+  project: 'Project',
   slack: 'Slack post', doc: 'Google Doc', sheet: 'Google Sheet', repo: 'Repository', gist: 'Gist', site: 'Live site', file: 'Link',
   coaching: 'Coaching call', advice: 'Advice call', peer: 'Peer call', scoping: 'Scoping call', intro: 'Intro call', collab: 'Working call',
 };
@@ -262,6 +263,17 @@ function searchPage(q) {
 }
 
 // The source, drawn to look like where it lives.
+function projectView(w) {
+  const { resources, paragraphs } = w.project;
+  const links = resources.map(({ label, url }) =>
+    `<a href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(label)}</strong><span>${esc(new URL(url).hostname.replace(/^www\./, ''))} ↗</span></a>`).join('');
+  const intro = paragraphs.map(p => `<p>${esc(p)}</p>`).join('');
+  const content = w.sub === 'project' ? w.doc.html : '';
+  return (links ? `<nav class="project-links" aria-label="Project resources">${links}</nav>` : '') +
+    (intro || content ? `<article class="project-copy">${intro}${content}</article>` : '') +
+    (w.sub === 'project' ? '' : `<details class="project-source"><summary>${w.kind === 'post' ? 'Original Slack post' : 'Original document'}</summary>${viewer(w)}</details>`);
+}
+
 function viewer(w) {
   if (w.kind === 'post') {
     const s = w.slack;
@@ -327,7 +339,7 @@ function workPage(id) {
   const k2 = setCtx(`near/${id}`, `near “${w.title}”`, `#/w/${id}`, near.map(x => x.id));
   return { title: w.title, select: { works: [id], related: w.patterns.map(p => p[0]) },
     html: `<header class="page-head work-head"><p class="kicker">${glyph(w.kind)}${esc(SUB[w.sub] || w.sub)} · ${when(w)}${step}</p><h1>${esc(w.title)}</h1>${w.gloss ? `<p class="summary">${esc(w.gloss)}</p>` : ''}</header>` +
-    viewer(w) +
+    (w.project ? projectView(w) : viewer(w)) +
     (w.edited ? '<p class="edited">Edited to remove other people’s details.</p>' : '') +
     (w.patterns.length ? `<section><h2>Part of</h2><ul class="related partof">${w.patterns.map(([p, s]) => `<li class="s${s}">${pLink(p)}<span class="n">${pWorks(p).length} works</span></li>`).join('')}</ul></section>` : '') +
     (links.length ? `<section><h2>Linked</h2><div class="rows" data-ctx="${esc(k1)}">${links.map(([o, l]) => row(o, l.label)).join('')}</div></section>` : '') +

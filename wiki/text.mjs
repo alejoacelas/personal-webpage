@@ -38,6 +38,10 @@ export function workSlugs(works) {
 
 // The whole published text of one work, as plain text.
 export function bodyText(w) {
+  const p = w.project;
+  return [p?.resources.map(r => r.label + ' — ' + r.url).join('\n'), ...(p?.paragraphs || []), originalText(w)].filter(Boolean).join('\n\n');
+}
+function originalText(w) {
   if (w.kind === 'post') return [w.slack.replyingTo ? `(Replying in a thread. ${w.slack.replyingTo})` : '', ...w.slack.messages.map(m => toText(m.html)), w.slack.startsThread && w.slack.replies ? `(${w.slack.replies} ${w.slack.replies === 1 ? 'reply' : 'replies'} in the thread, not shown.)` : ''].filter(Boolean).join('\n\n');
   if (w.kind === 'doc') return w.doc?.html ? toText(w.doc.html) + (w.doc.cut ? '\n\n(The copy stops here; the rest is in the linked document.)' : '') : '';
   if (w.kind === 'tool') { const t = w.tool || {}; return t.unavailable ? '' : t.gist ? (t.files || []).map(f => `### ${f.name}\n\n${toText(f.html)}`).join('\n\n') : [t.description, t.readme ? `### README\n\n${toText(t.readme, 3)}` : ''].filter(Boolean).join('\n\n'); }
@@ -49,7 +53,7 @@ export function textFiles(D, base = 'https://alejoacelas.com') {
   const P = new Map(D.patterns.map(p => [p.id, p]));
   const works = [...D.works].sort((a, b) => b.date.localeCompare(a.date));
   const inTopic = id => works.filter(w => w.patterns.some(p => p[0] === id));
-  const where = w => w.kind === 'post' ? `Slack post in ${w.slack.channel === 'private-channel' ? 'a private channel' : '#' + w.slack.channel}` : w.kind === 'said' ? 'Said on a call' : ({ doc: 'Google Doc', sheet: 'Google Sheet', repo: 'GitHub repository', gist: 'GitHub gist', site: 'Live site', file: 'Link' })[w.sub] || KIND[w.kind];
+  const where = w => w.kind === 'post' ? `Slack post in ${w.slack.channel === 'private-channel' ? 'a private channel' : '#' + w.slack.channel}` : w.kind === 'said' ? 'Said on a call' : ({ project: 'Project', doc: 'Google Doc', sheet: 'Google Sheet', repo: 'GitHub repository', gist: 'GitHub gist', site: 'Live site', file: 'Link' })[w.sub] || KIND[w.kind];
   const slugs = workSlugs(D.works), address = w => `${base}/works/${slugs.get(w.id)}.txt`;
   const line = w => `- ${w.date.slice(0, w.kind === 'said' ? 7 : 10)} | ${KIND[w.kind]} | ${w.title} | ${w.gloss} | ${address(w)}`;
 
@@ -96,6 +100,11 @@ alejoacelas@gmail.com · https://www.linkedin.com/in/alejoacelas/ · https://cal
   for (const p of D.patterns) {
     const list = inTopic(p.id), related = (p.related || []).filter(r => P.has(r.id));
     files.set(`topics/${p.id}.txt`, `# ${p.label}\n\nA topic on alejoacelas.com (${D.areas.find(a => a.id === p.area)?.label}). ${list.length} works. On the map: ${base}/#/p/${p.id}\n\n${p.summary}\n${related.length ? `\nRelated topics:\n${related.map(r => `- [${P.get(r.id).label}](${base}/topics/${r.id}.txt): ${r.why}`).join('\n')}\n` : ''}\nThe works in this topic, newest first (date | kind | title | summary | address of the full text). Each is given in full further down; if this file is cut short, open the ones you need by address.\n\n${list.map(line).join('\n')}\n\n---\n\n${list.map(w => work(w, '##')).join('\n\n---\n\n')}\n`);
+  }
+  for (const [from, to] of Object.entries(D.redirects || {})) {
+    if (!from.startsWith('w/')) continue;
+    const target = works.find(w => w.id === to.slice(2));
+    if (target) files.set(`works/${from.slice(2)}.txt`, work(target) + '\n');
   }
   for (const w of works) { files.set(`works/${slugs.get(w.id)}.txt`, work(w) + '\n'); files.set(`works/${w.id}.txt`, work(w) + '\n'); }
   files.set('llms-full.txt', `# Alejo Acelas: everything on alejoacelas.com as text\n\n${intro}\n\nIndex and topic files: ${base}/llms.txt\n\n---\n\n${works.map(w => work(w, '##')).join('\n\n---\n\n')}\n`);

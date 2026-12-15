@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { createHash } from 'node:crypto';
 import { layout } from './layout.mjs';
+import { projectOf, mergeCrossposts } from './projects.mjs';
 import { permalinks } from './permalinks.mjs';
 import { loadShare, markOf, applyEdits, problems, privatePeople, addressOf } from './share.mjs';
 
@@ -136,6 +137,15 @@ for (const raw of items) {
   } else {
     w.text = i.body || '';
   }
+  const project = projectOf(share.get(i.id));
+  if (project) {
+    w.project = project;
+    w.text = [...project.resources.map(r => r.label + ' ' + r.url), ...project.paragraphs, w.text].join(' ');
+    if (i.id.startsWith('project-')) {
+      w.sub = 'project';
+      w.doc.html = md(i.body);
+    }
+  }
   if (i.announced_in && !w.links.some(l => l.to === i.announced_in)) w.links.push({ to: i.announced_in, type: 'shared-in', why: '' });
   works.push(w);
 }
@@ -163,6 +173,7 @@ for (const raw of quotes) {
     ...marks, said: { setting, about: q.about, text: q.text, ...(excerpt ? { excerpt } : {}) }, text: q.text,
   });
 }
+const aliases = mergeCrossposts(works, share);
 works.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
 const byId = new Map(works.map(w => [w.id, w]));
 
@@ -240,7 +251,7 @@ if (!review) {
   for (const id of leftover) found.push(`id still readable: ${id}`);
   if (found.length) { console.error(found.join('\n') + `\n${found.length} problems. data.js not written.`); process.exit(1); }
 }
-serialized = await permalinks({ serialized, internalIds: data.works.map(w => w.id), items, quotes, reassign: final?.reassign, src, record: !review && process.argv.includes('--release') });
+serialized = await permalinks({ serialized, aliases, internalIds: data.works.map(w => w.id), items, quotes, reassign: final?.reassign, src, record: !review && process.argv.includes('--release') });
 await writeFile(path.join(here, 'data.js'), 'window.DATA = ' + serialized + ';\n');
 // A release also writes the tracked copy the site is built from. Only this path, which has passed the checks above, ever writes it.
 if (!review && process.argv.includes('--release')) await writeFile(path.join(here, 'data.publish.js'), 'window.DATA = ' + serialized + ';\n');

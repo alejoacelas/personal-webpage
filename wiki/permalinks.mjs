@@ -14,7 +14,7 @@ const sourceOf = item =>
   : item.url ? 'url:' + item.url.replace(/[?#].*/, '').replace(/\/$/, '')
   : 'desk:' + item.id;
 
-export async function permalinks({ serialized, internalIds, items, quotes, reassign = {}, src, record }) {
+export async function permalinks({ serialized, aliases = new Map(), internalIds, items, quotes, reassign = {}, src, record }) {
   const out = JSON.parse(serialized);
   const file = path.join(src, 'scheme/permalinks.json');
   const register = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : { works: {}, patterns: {} };
@@ -22,6 +22,11 @@ export async function permalinks({ serialized, internalIds, items, quotes, reass
   const source = new Map([...items, ...quotes].map(i => [i.id, sourceOf(i)]));
   const now = new Map(out.works.map((w, n) => [source.get(internalIds[n]), w.id]));
   const redirects = {}, gone = {};
+  for (const [old, target] of aliases) {
+    const from = source.get(old), id = now.get(source.get(target));
+    if (!from || !id) throw Error('Missing permalink for ' + old);
+    now.set(from, id);
+  }
 
   // A topic that was merged or renamed redirects, but only if it was ever published under the old name.
   for (const [old, to] of Object.entries(reassign)) if (register.patterns[old] && to.length && to[0] !== old) redirects['p/' + old] = 'p/' + to[0];
