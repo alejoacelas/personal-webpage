@@ -23,6 +23,13 @@ a scheduled run on the main Mac fetches the channel, has Claude mark new posts w
 same criteria, and deploys by committing `slack/feed.publish.js` to `main`. Its script,
 briefs and marks are in the same desk folder, under `slack-page/`.
 
+## Daily feed run
+
+`/feed` is a public copy of Alejo's reading feed. Every day at 06:00 London the agent server
+commits the current edition to `feed/` here; the script and what it leaves out are in the private
+`personal` repository under `feed/publish/` and `feed/collect/export_public.py`. Edit the page
+there, in `feed/web/`: the copy here is overwritten.
+
 ## Secrets
 
 - `OPENROUTER_API_KEY` (in the ignored `.env`): the search bar's re-sorting step calls Jev through

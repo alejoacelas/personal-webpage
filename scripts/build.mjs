@@ -39,6 +39,12 @@ await cp('slack/files', 'dist/too-much-ai/files', { recursive: true }).catch(e =
 // The same feed for AI assistants (slack/text.mjs), and a pointer to it from llms.txt.
 const feedData = JSON.parse((await readFile(feed, 'utf8')).replace(/^window\.FEED = /, '').replace(/;\s*$/, ''));
 for (const [name, content] of feedFiles(feedData)) await writeFile(`dist/${name}`, content);
+// Alejo's feed (/feed): the public copy that the agent server's daily `feed/publish/publish.sh` (in the `personal` repository)
+// writes to `feed/`. The page names its files relatively, so `<base>` makes them load at /feed as well as /feed/.
+await cp('feed', 'dist/feed', { recursive: true });
+const feedPage = await readFile('feed/index.html', 'utf8');
+if (!JSON.parse(await readFile('feed/feed.json', 'utf8')).public) throw new Error('feed/feed.json is not the public copy');
+await writeFile('dist/feed/index.html', feedPage.replace('<head>', '<head>\n<base href="/feed/">'));
 // The CV (/cv): a page, plain text and a PDF, from the copy of the Google Doc that `node cv/pull.mjs` wrote.
 const cv = JSON.parse(await readFile('cv/cv.json', 'utf8'));
 await mkdir('dist/cv', { recursive: true });
